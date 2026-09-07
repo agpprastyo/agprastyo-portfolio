@@ -29,7 +29,7 @@ const Projects = () => {
                 "Established a robust **CI/CD workflow** via GitHub Actions, including automated builds, Docker image versioning (v1.4.0+), and Tailscale-secured deployments.",
                 "Maintained **unit tests for core business logic** (Orders & Auth) using mockgen and pgxmock to ensure system stability during architectural migrations."
             ],
-            links: "POS Kasir \\- Full Stack Point of Sales | Personal Project | [Source Code](https://github.com/agpprastyo/POS-kasir) | [Live Demo](https://pos-kasir.agprastyo.me)"
+            links: "POS Kasir \\- Full Stack Point of Sales | Personal Project | [Source Code](https://github.com/agpprastyo/POS-kasir) | [Live Demo](https://pos-kasir.agprastyo.com)"
         },
         {
             title: "KirimKarya \\- Photo Delivery & Client Proofing Platform",
