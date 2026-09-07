@@ -30,7 +30,7 @@ const Home = () => {
                             Agung Prasetyo
                         </h1>
                         <p className="text-muted-foreground text-xl mb-5 border-l-2 border-primary/40 pl-3">
-                            Backend Developer
+                            Backend Engineer specializing in Go & Node.js microservices
                         </p>
 
                         {/* Social Links */}
@@ -41,7 +41,7 @@ const Home = () => {
                             <a href="https://linkedin.com/in/agprastyo" target="_blank" rel="noreferrer" className="text-muted-foreground hover:text-foreground transition-colors p-1.5 hover:bg-secondary rounded-md">
                                 <Linkedin className="w-5 h-5" />
                             </a>
-                            <a href="mailto:prasetyo.agpr@gmail.com" className="text-muted-foreground hover:text-foreground transition-colors p-1.5 hover:bg-secondary rounded-md">
+                            <a href="mailto:me@agprastyo.com" className="text-muted-foreground hover:text-foreground transition-colors p-1.5 hover:bg-secondary rounded-md">
                                 <Mail className="w-5 h-5" />
                             </a>
                         </div>

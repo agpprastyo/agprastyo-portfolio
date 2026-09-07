@@ -16,7 +16,7 @@ const Contact = () => {
                 <div className="flex flex-col gap-2 pt-2">
                     <div className="flex items-center gap-3 text-foreground/80 hover:bg-secondary/50 p-1.5 -ml-1.5 rounded-md w-fit transition-colors">
                         <Mail className="w-4 h-4 text-muted-foreground" />
-                        <a href="mailto:prasetyo.agpr@gmail.com" className="text-[15px]">prasetyo.agpr@gmail.com</a>
+                        <a href="mailto:me@agprastyo.com" className="text-[15px]">me@agprastyo.com</a>
                     </div>
                     <div className="flex items-center gap-3 text-foreground/80 p-1.5 -ml-1.5 rounded-md w-fit">
                         <MapPin className="w-4 h-4 text-muted-foreground" />
@@ -33,7 +33,7 @@ const Contact = () => {
                         const name = formData.get('name');
                         const email = formData.get('email');
                         const message = formData.get('message');
-                        const mailtoUrl = `mailto:prasetyo.agpr@gmail.com?subject=Contact from ${name}&body=From: ${name} (${email})%0D%0A%0D%0AMessage:%0D%0A${message}`;
+                        const mailtoUrl = `mailto:me@agprastyo.com?subject=Contact from ${name}&body=From: ${name} (${email})%0D%0A%0D%0AMessage:%0D%0A${message}`;
                         window.location.href = mailtoUrl;
                     }}
                 >
