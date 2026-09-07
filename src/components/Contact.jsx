@@ -1,9 +1,18 @@
+import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { Mail, MapPin, Send } from "lucide-react";
+import { Mail, MapPin, Send, Copy, Check } from "lucide-react";
 
 const Contact = () => {
+    const [copied, setCopied] = useState(false);
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText("me@agprastyo.com");
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+    };
+
     return (
         <div className="space-y-6 pt-6 max-w-2xl">
             <h2 className="text-3xl font-bold text-foreground mb-4">Contact</h2>
@@ -14,9 +23,30 @@ const Contact = () => {
                 </p>
 
                 <div className="flex flex-col gap-2 pt-2">
-                    <div className="flex items-center gap-3 text-foreground/80 hover:bg-secondary/50 p-1.5 -ml-1.5 rounded-md w-fit transition-colors">
-                        <Mail className="w-4 h-4 text-muted-foreground" />
-                        <a href="mailto:me@agprastyo.com" className="text-[15px]">me@agprastyo.com</a>
+                    <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3 text-foreground/80 hover:bg-secondary/50 p-1.5 -ml-1.5 rounded-md w-fit transition-colors">
+                            <Mail className="w-4 h-4 text-muted-foreground" />
+                            <a href="mailto:me@agprastyo.com" className="text-[15px]">me@agprastyo.com</a>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleCopy}
+                            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-md bg-secondary/40 hover:bg-secondary border border-border/40 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
+                            title="Copy email to clipboard"
+                            aria-label={copied ? "Copied email address" : "Copy email address"}
+                        >
+                            {copied ? (
+                                <>
+                                    <Check className="w-3.5 h-3.5 text-green-500" />
+                                    <span className="text-green-600 dark:text-green-400 font-medium">Copied!</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Copy className="w-3.5 h-3.5" />
+                                    <span>Copy</span>
+                                </>
+                            )}
+                        </button>
                     </div>
                     <div className="flex items-center gap-3 text-foreground/80 p-1.5 -ml-1.5 rounded-md w-fit">
                         <MapPin className="w-4 h-4 text-muted-foreground" />
