@@ -7,20 +7,22 @@ const About = () => {
     const googleDocExportUrl = "/resume.pdf";
 
     const aboutData = {
-        summary: "Backend Engineer with a strong foundation in **Go (Golang)** and **PostgreSQL**, specialized in building scalable and reliable web applications. Experienced in developing high-performance REST APIs, real-time data synchronization, and efficient caching strategies. Proficient in modern full-stack development with a focus on delivering secure, well-documented, and production-ready systems. Dedicated to applying best practices in software architecture, observability, and automated deployment to create impactful digital solutions.",
+        summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js** microservices, with production experience across **18+ services** on a platform serving **10M+ users** and **100,000+ active listings**. Experienced in designing high-performance REST APIs, query optimization under real traffic, and shipping to Kubernetes behind feature flags — consistently focused on authentication security, observability, and test coverage.",
         skills: [
             {
                 category: "Backend Development",
                 items: [
-                    { name: "Go (Golang)", desc: "Primary language for production backend systems" },
-                    { name: "Fiber v3", desc: "High-performance Go web framework" },
-                    { name: "REST API Development", desc: "Designing and building RESTful services" },
-                    { name: "Clean Architecture", desc: "Layered, testable code organization" },
-                    { name: "Real-time WebSockets", desc: "Bidirectional live communication" },
-                    { name: "Structured Logging (slog)", desc: "Go's structured logging for observability" },
-                    { name: "Sentry Observability", desc: "Error tracking and performance monitoring" },
+                    { name: "Go (Golang)", desc: "Primary language for high-performance backend systems" },
+                    { name: "Fiber v3", desc: "Fast Go web framework" },
+                    { name: "Node.js", desc: "Runtime for scalable microservices" },
+                    { name: "Express", desc: "Minimalist Node.js web framework" },
+                    { name: "REST API Development", desc: "Designing and building production RESTful services" },
+                    { name: "Clean Architecture", desc: "Layered, decoupled, testable code organization" },
+                    { name: "Dependency Injection (Wire)", desc: "Compile-time dependency injection for Go" },
+                    { name: "Casbin", desc: "Authorization library for access control models" },
+                    { name: "Real-time WebSockets", desc: "Bidirectional live synchronization" },
                     { name: "JWT & Refresh Tokens", desc: "Stateless authentication flows" },
-                    { name: "RBAC", desc: "Role-Based Access Control for permissions" }
+                    { name: "RBAC", desc: "Role-Based Access Control permissions" }
                 ]
             },
             {
@@ -28,47 +30,79 @@ const About = () => {
                 items: [
                     { name: "PostgreSQL", desc: "Primary relational database" },
                     { name: "sqlc (Type-safe SQL)", desc: "Compile-time verified SQL queries in Go" },
-                    { name: "Redis", desc: "In-memory cache-aside & rate limiting" },
-                    { name: "Schema Design", desc: "Normalized, performant DB schemas" },
-                    { name: "Migrations", desc: "Version-controlled database evolution" }
+                    { name: "MongoDB", desc: "Document database for flexible high-volume schemas" },
+                    { name: "Aggregation Pipeline", desc: "Complex analytics & transformations in MongoDB" },
+                    { name: "Mongoose", desc: "ODM for MongoDB in Node.js" },
+                    { name: "Redis", desc: "Cache-aside, rate limiting, and atomic counters" },
+                    { name: "Query Optimization", desc: "Index tuning and query performance profiling" },
+                    { name: "Denormalization", desc: "Read models optimized for heavy query workloads" },
+                    { name: "Migrations", desc: "Version-controlled database schema evolution" }
                 ]
             },
             {
-                category: "Architecture",
+                category: "Security",
                 items: [
-                    { name: "Background Workers", desc: "Offloading heavy tasks asynchronously" },
-                    { name: "Async Processing", desc: "Non-blocking workflows and pipelines" },
-                    { name: "Job Queues (BullMQ)", desc: "Redis-backed job scheduling" },
-                    { name: "Monorepo Architecture", desc: "Shared code across multiple services" },
-                    { name: "API Security", desc: "Rate limiting, CORS, input validation" }
+                    { name: "Cloudflare Turnstile", desc: "Smart CAPTCHA-free bot protection" },
+                    { name: "OTP & Tiered Rate Limiting", desc: "Exponential backoff & abuse prevention" },
+                    { name: "Input Sanitization", desc: "Guarding against injection & malicious payloads" },
+                    { name: "Multi-tenant Authorization", desc: "Strict tenant isolation and scope checks" },
+                    { name: "Sensitive Data Masking", desc: "Redacting PII and credentials in logs & exports" },
+                    { name: "API Security", desc: "CORS, rate limiting, and header protection" }
                 ]
             },
             {
                 category: "DevOps & Cloud",
                 items: [
-                    { name: "GitHub Actions CI/CD", desc: "Automated test, build, deploy pipelines" },
-                    { name: "Docker & Compose", desc: "Containerized development and deployment" },
-                    { name: "Tailscale SSH", desc: "Secure private network access" },
-                    { name: "Swagger/OpenAPI", desc: "Auto-generated API documentation" },
-                    { name: "Semantic Versioning", desc: "Structured release management (v1.4.0+)" },
-                    { name: "Cloudflare R2 / MinIO", desc: "S3-compatible object storage" },
-                    { name: "Lifecycle Management", desc: "Automated resource cleanup" }
+                    { name: "Kubernetes (GKE)", desc: "Container orchestration in Google Cloud" },
+                    { name: "Helm", desc: "Kubernetes package management & templating" },
+                    { name: "ArgoCD (GitOps)", desc: "Declarative continuous delivery for Kubernetes" },
+                    { name: "HPA & Rightsizing", desc: "Autoscaling tuning and workload resource sizing" },
+                    { name: "GitHub Actions CI/CD", desc: "Automated test, lint, build, deploy workflows" },
+                    { name: "Docker & Compose", desc: "Containerized environments" },
+                    { name: "SOPS", desc: "Encrypted secrets management for GitOps" },
+                    { name: "Tailscale SSH", desc: "Secure private mesh networking" },
+                    { name: "Swagger / OpenAPI", desc: "Self-documenting API contracts" },
+                    { name: "Cloudflare R2 / MinIO", desc: "S3-compatible object storage" }
+                ]
+            },
+            {
+                category: "Practices & Testing",
+                items: [
+                    { name: "Feature Flags (Unleash)", desc: "Safe, dark launches and progressive rollouts" },
+                    { name: "Trunk-based Release", desc: "Short-lived branches and cherry-pick promotions" },
+                    { name: "Testcontainers", desc: "Spinning real DBs in integration tests" },
+                    { name: "mockgen & pgxmock", desc: "Unit testing mocks for Go business logic" },
+                    { name: "Structured Logging (slog)", desc: "JSON structured logs with trace IDs" },
+                    { name: "Sentry Observability", desc: "Error tracking, tracing, and panic recovery" },
+                    { name: "Data Migration Scripts", desc: "Resumable batch backfills over large datasets" }
                 ]
             },
             {
                 category: "Frontend",
                 items: [
                     { name: "React 19", desc: "Modern UI library with hooks" },
-                    { name: "TanStack Router & Query", desc: "Type-safe routing and data fetching" },
-                    { name: "TypeScript", desc: "Typed JavaScript for safer code" },
-                    { name: "Tailwind CSS 4", desc: "Utility-first CSS framework" },
-                    { name: "SvelteKit", desc: "Full-stack Svelte framework" },
-                    { name: "Flutter", desc: "Cross-platform mobile development" },
-                    { name: "i18next", desc: "Internationalization framework" }
+                    { name: "TanStack Router & Query", desc: "Type-safe routing and server state caching" },
+                    { name: "TypeScript", desc: "Strongly typed JavaScript" },
+                    { name: "Tailwind CSS 4", desc: "Utility-first modern styling" },
+                    { name: "SvelteKit", desc: "Full-stack reactive web framework" },
+                    { name: "Flutter", desc: "Cross-platform mobile apps" }
                 ]
             }
         ],
         experience: [
+            {
+                role: "Backend Engineering — Associate",
+                period: "June 2026 - Present",
+                company: "Dealls – Jobs, CV & Mentoring — Yogyakarta (On-site)",
+                points: [
+                    "Delivered backend features across **18+ microservices** in a Go and Node.js platform powering the **Dealls job portal & ATS**, **KantorKu HRIS**, and **AI CV Analyzer**, owning work end-to-end from API design to Helm/ArgoCD production rollout.",
+                    "Hardened authentication against bot abuse by rolling out **Cloudflare Turnstile** across multiple auth services, and rebuilt the **OTP system** with tiered rate limiting, Redis atomic counters, and **Unleash feature flags**.",
+                    "Reduced HRIS attendance query load by designing a **denormalized read model** with paginated backfill, periodic reconciliation, and feature-flagged cutover.",
+                    "Executed **production resource rightsizing across 40+ Kubernetes workloads** on GKE, tuning Helm values and autoscaling bounds without service disruption.",
+                    "Built the **Export Application document management module** using **MongoDB aggregation pipelines**, with pagination, audit logging, and scope-based access masking.",
+                    "Wrote comprehensive **unit and integration tests** (Testcontainers, mockgen, MongoDB seed fixtures) and kept CI green under strict golangci-lint and ESLint gates."
+                ]
+            },
             {
                 role: "Mobile Flutter Developer Intern",
                 period: "February 2024 - May 2024",
@@ -81,7 +115,7 @@ const About = () => {
             },
             {
                 role: "Staff Photographer",
-                period: "July 2021 - Present",
+                period: "July 2021 - March 2026",
                 company: "Laris Studio — Sleman, Yogyakarta",
                 points: [
                     "Handled client projects from planning to delivery, ensuring high customer satisfaction.",
