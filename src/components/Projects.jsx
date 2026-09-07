@@ -29,6 +29,8 @@ const Projects = () => {
                 "Established a robust **CI/CD workflow** via GitHub Actions, including automated builds, Docker image versioning (v1.4.0+), and Tailscale-secured deployments.",
                 "Maintained **unit tests for core business logic** (Orders & Auth) using mockgen and pgxmock to ensure system stability during architectural migrations."
             ],
+            githubUrl: "https://github.com/agpprastyo/POS-kasir",
+            demoUrl: "https://pos-kasir.agprastyo.com",
             links: "POS Kasir \\- Full Stack Point of Sales | Personal Project | [Source Code](https://github.com/agpprastyo/POS-kasir) | [Live Demo](https://pos-kasir.agprastyo.com)"
         },
         {
@@ -54,6 +56,8 @@ const Projects = () => {
                 "Developed automated **cron-based lifecycle jobs** to remove expired gallery assets from storage and database.",
                 "Secured API endpoints using **Better Auth session management, RBAC authorization, and strict request validation using Zod**."
             ],
+            githubUrl: "https://github.com/agpprastyo/KirimKarya",
+            demoUrl: null,
             links: "KirimKarya \\- Photo Delivery & Client Proofing Platform | [Source Code](https://github.com/agpprastyo/KirimKarya)"
         }
     ];

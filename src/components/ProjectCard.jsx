@@ -32,13 +32,15 @@ const ProjectCard = ({ project }) => {
         return links;
     };
 
-    const { source, demo } = getLinks(project.links);
+    const fallbackLinks = project.links ? getLinks(project.links) : { source: null, demo: null };
+    const source = project.githubUrl ?? fallbackLinks.source;
+    const demo = project.demoUrl !== undefined ? project.demoUrl : fallbackLinks.demo;
 
     return (
         <>
             {/* Gallery Card View (Button to open Modal) */}
             <div
-                className="border border-border/60 rounded-md overflow-hidden bg-card hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors duration-200 cursor-pointer shadow-sm min-h-[100px] flex flex-col justify-center"
+                className="border border-border/60 rounded-md overflow-hidden bg-card hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors duration-200 cursor-pointer shadow-sm min-h-[100px] flex flex-col justify-between"
                 onClick={() => setIsModalOpen(true)}
             >
                 <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -66,6 +68,51 @@ const ProjectCard = ({ project }) => {
                         )}
                     </div>
                 </div>
+
+                {/* Card Action Buttons */}
+                {(source || demo) && (
+                    <div
+                        className="px-5 py-2.5 bg-muted/20 border-t border-border/40 flex items-center justify-end gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {source && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2.5 text-xs gap-1.5 font-mono rounded bg-background hover:bg-secondary transition-colors"
+                            >
+                                <a
+                                    href={source}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <Github className="w-3.5 h-3.5" />
+                                    <span>Source Code</span>
+                                </a>
+                            </Button>
+                        )}
+                        {demo && (
+                            <Button
+                                asChild
+                                variant="default"
+                                size="sm"
+                                className="h-7 px-2.5 text-xs gap-1.5 font-mono rounded transition-colors"
+                            >
+                                <a
+                                    href={demo}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                    <span>Live Demo</span>
+                                </a>
+                            </Button>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* Notion Modal Popup */}
@@ -127,18 +174,26 @@ const ProjectCard = ({ project }) => {
 
                             <div className="flex flex-wrap gap-3 w-full">
                                 {source && (
-                                    <a href={source} target="_blank" rel="noopener noreferrer">
-                                        <Button variant="outline" className="gap-2 h-10 px-4 text-sm font-medium rounded-md bg-background hover:bg-secondary transition-colors">
-                                            <Github className="w-4 h-4" /> View Source
-                                        </Button>
-                                    </a>
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        className="gap-2 h-10 px-4 text-sm font-medium rounded-md bg-background hover:bg-secondary transition-colors"
+                                    >
+                                        <a href={source} target="_blank" rel="noreferrer">
+                                            <Github className="w-4 h-4" /> Source Code
+                                        </a>
+                                    </Button>
                                 )}
                                 {demo && (
-                                    <a href={demo} target="_blank" rel="noopener noreferrer">
-                                        <Button variant="default" className="gap-2 h-10 px-4 text-sm font-medium rounded-md transition-colors">
+                                    <Button
+                                        asChild
+                                        variant="default"
+                                        className="gap-2 h-10 px-4 text-sm font-medium rounded-md transition-colors"
+                                    >
+                                        <a href={demo} target="_blank" rel="noreferrer">
                                             <ExternalLink className="w-4 h-4" /> Live Demo
-                                        </Button>
-                                    </a>
+                                        </a>
+                                    </Button>
                                 )}
                             </div>
                         </div>
