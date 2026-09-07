@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# CV draft & archive
+cv_me
+cv_me*.zip

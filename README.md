@@ -2,7 +2,7 @@
 
 Welcome to the source code for my personal website portfolio! This site showcases my skills, projects, and contact information as a backend developer.
 
-**Live Site:** [https://portfolio.agprastyo.me/](https://portfolio.agprastyo.me/)
+**Live Site:** [https://agprastyo.com/](https://agprastyo.com/)
 
 ---
 
