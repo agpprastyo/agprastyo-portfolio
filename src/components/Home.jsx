@@ -2,7 +2,7 @@ import About from "./About";
 import Projects from "./Projects";
 import Contact from "./Contact";
 import profilePhoto from "../assets/profile.webp";
-import { Github, Linkedin, Mail, MapPin, Briefcase, Server, Users, Layers, Cpu } from "lucide-react";
+import { Github, Linkedin, Mail, MapPin, Briefcase } from "lucide-react";
 import { motion } from "framer-motion";
 
 const sectionVariants = {
@@ -32,26 +32,6 @@ const Home = () => {
                         <p className="text-muted-foreground text-xl mb-5 border-l-2 border-primary/40 pl-3">
                             Backend Engineer specializing in Go & Node.js microservices
                         </p>
-
-                        {/* Metric Highlights */}
-                        <div className="flex flex-wrap gap-2 mb-6">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary/40 text-foreground/80 text-[12px] font-mono border border-border/50">
-                                <Server className="w-3.5 h-3.5 text-emerald-500" />
-                                18+ Microservices
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary/40 text-foreground/80 text-[12px] font-mono border border-border/50">
-                                <Users className="w-3.5 h-3.5 text-blue-500" />
-                                10M+ Users Scale
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary/40 text-foreground/80 text-[12px] font-mono border border-border/50">
-                                <Layers className="w-3.5 h-3.5 text-amber-500" />
-                                40+ K8s Workloads
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary/40 text-foreground/80 text-[12px] font-mono border border-border/50">
-                                <Cpu className="w-3.5 h-3.5 text-purple-500" />
-                                Go & Node.js Core
-                            </span>
-                        </div>
 
                         {/* Social Links */}
                         <div className="flex gap-4">
