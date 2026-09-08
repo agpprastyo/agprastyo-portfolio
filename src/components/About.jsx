@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Badge } from "./ui/badge";
-import { Download, Info } from 'lucide-react';
+import { Download, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout } from 'lucide-react';
 import { Button } from "./ui/button";
+
+const categoryIcons = {
+    "Backend Development": Server,
+    "Databases & Caching": Database,
+    "Security": ShieldCheck,
+    "DevOps & Cloud": Cloud,
+    "Practices & Testing": CheckCircle2,
+    "Frontend": Layout,
+};
 
 const About = () => {
     const googleDocExportUrl = "/resume.pdf";
@@ -161,16 +170,18 @@ const About = () => {
                 <div className="flex overflow-x-auto hide-scrollbar gap-1.5 mb-4 pb-2 border-b border-border/40">
                     {aboutData.skills.map((skillGroup) => {
                         const isActive = activeSkillGroup === skillGroup.category;
+                        const IconComponent = categoryIcons[skillGroup.category] || Server;
                         return (
                             <button
                                 key={skillGroup.category}
                                 onClick={() => setActiveSkillGroup(skillGroup.category)}
-                                className={`px-3 py-1.5 text-[14px] whitespace-nowrap rounded-sm transition-colors ${isActive
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
                                         ? 'bg-foreground text-background font-medium shadow-sm'
-                                        : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
+                                        : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground border border-transparent'
                                     }`}
                             >
-                                {skillGroup.category}
+                                <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-background' : 'text-muted-foreground'}`} />
+                                <span>{skillGroup.category}</span>
                             </button>
                         );
                     })}
@@ -183,7 +194,7 @@ const About = () => {
                             <div key={skill.name} className="group/tip relative">
                                 <Badge
                                     variant="outline"
-                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/60 hover:border-foreground/30 shadow-sm px-2.5 py-1.5 text-foreground/80 flex items-center gap-1.5 transition-colors cursor-default"
+                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
                                 >
                                     {skill.name}
                                 </Badge>
