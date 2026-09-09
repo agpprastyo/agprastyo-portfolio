@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { Badge } from "./ui/badge";
-import { Download, Info } from 'lucide-react';
+import { Download, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap } from 'lucide-react';
 import { Button } from "./ui/button";
+
+const categoryIcons = {
+    "Backend Development": Server,
+    "Databases & Caching": Database,
+    "Security": ShieldCheck,
+    "DevOps & Cloud": Cloud,
+    "Practices & Testing": CheckCircle2,
+    "Frontend": Layout,
+};
 
 const About = () => {
     const googleDocExportUrl = "/resume.pdf";
@@ -161,16 +170,18 @@ const About = () => {
                 <div className="flex overflow-x-auto hide-scrollbar gap-1.5 mb-4 pb-2 border-b border-border/40">
                     {aboutData.skills.map((skillGroup) => {
                         const isActive = activeSkillGroup === skillGroup.category;
+                        const IconComponent = categoryIcons[skillGroup.category] || Server;
                         return (
                             <button
                                 key={skillGroup.category}
                                 onClick={() => setActiveSkillGroup(skillGroup.category)}
-                                className={`px-3 py-1.5 text-[14px] whitespace-nowrap rounded-sm transition-colors ${isActive
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
                                         ? 'bg-foreground text-background font-medium shadow-sm'
-                                        : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground'
+                                        : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground border border-transparent'
                                     }`}
                             >
-                                {skillGroup.category}
+                                <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-background' : 'text-muted-foreground'}`} />
+                                <span>{skillGroup.category}</span>
                             </button>
                         );
                     })}
@@ -183,7 +194,7 @@ const About = () => {
                             <div key={skill.name} className="group/tip relative">
                                 <Badge
                                     variant="outline"
-                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/60 hover:border-foreground/30 shadow-sm px-2.5 py-1.5 text-foreground/80 flex items-center gap-1.5 transition-colors cursor-default"
+                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
                                 >
                                     {skill.name}
                                 </Badge>
@@ -200,41 +211,98 @@ const About = () => {
 
             {/* Experience Section */}
             <div className="pt-6">
-                <h3 className="text-2xl font-semibold mb-4 text-foreground">Experience</h3>
+                <div className="flex items-center gap-2 mb-6">
+                    <Briefcase className="w-4 h-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold text-foreground">Experience</h3>
+                </div>
 
-                {aboutData.experience.map((job, index) => (
-                    <div key={index} className="space-y-2 mb-6 ml-1 flex flex-col">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <span className="w-2 h-2 rounded-full bg-primary/20 shrink-0"></span>
-                            <h4 className="font-semibold text-lg text-foreground">{job.role}</h4>
-                            <Badge variant="outline" className="font-mono text-[10px] text-muted-foreground rounded-sm border-border/50 py-0 h-5">
-                                {job.period}
-                            </Badge>
-                        </div>
-                        <div className="pl-6 text-[15px] text-muted-foreground">{job.company}</div>
-                        <ul className="list-disc list-outside ml-11 space-y-1.5 text-[15px] text-foreground/80 leading-relaxed">
-                            {job.points.map((point, idx) => (
-                                <li key={idx} dangerouslySetInnerHTML={{ __html: point.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>') }} />
-                            ))}
-                        </ul>
-                    </div>
-                ))}
+                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4 space-y-10">
+                    {aboutData.experience.map((job, index) => {
+                        const isCurrent = index === 0;
+                        return (
+                            <div key={index} className="relative group">
+                                {/* Node Dot / Git Commit Node */}
+                                <div className="absolute -left-[31px] sm:-left-[39px] top-1 flex items-center justify-center">
+                                    {isCurrent ? (
+                                        <span className="relative flex h-3.5 w-3.5">
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                            <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-background"></span>
+                                        </span>
+                                    ) : (
+                                        <span className="h-3 w-3 rounded-full bg-muted-foreground/40 border-2 border-background group-hover:bg-foreground/70 transition-colors"></span>
+                                    )}
+                                </div>
+
+                                {/* Role Header */}
+                                <div className="space-y-1 mb-2">
+                                    <div className="flex items-center gap-2.5 flex-wrap">
+                                        <h4 className="font-semibold text-base sm:text-lg text-foreground leading-snug">
+                                            {job.role}
+                                        </h4>
+                                        <Badge
+                                            variant="outline"
+                                            className="font-mono text-[11px] text-muted-foreground rounded-md border-border/60 py-0.5 px-2 bg-secondary/30"
+                                        >
+                                            {job.period}
+                                        </Badge>
+                                        {isCurrent && (
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                                                Current
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-sm font-medium text-muted-foreground">
+                                        {job.company}
+                                    </p>
+                                </div>
+
+                                {/* Points */}
+                                <ul className="list-disc list-outside ml-4 space-y-2 text-[14px] text-foreground/85 leading-relaxed">
+                                    {job.points.map((point, idx) => (
+                                        <li
+                                            key={idx}
+                                            dangerouslySetInnerHTML={{
+                                                __html: point.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>')
+                                            }}
+                                        />
+                                    ))}
+                                </ul>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
 
             {/* Education Section */}
-            <div className="pt-6">
-                <h3 className="text-2xl font-semibold mb-4 text-foreground">Education</h3>
-                <div className="space-y-1 mb-6 ml-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <span className="w-2 h-2 rounded-full bg-primary/20 shrink-0"></span>
-                        <h4 className="font-semibold text-lg text-foreground">{aboutData.education.degree}</h4>
-                    </div>
-                    <div className="pl-6 flex items-center gap-2 flex-wrap text-[15px] text-muted-foreground">
-                        {aboutData.education.school}
-                        <span className="w-1 h-1 rounded-full bg-muted-foreground/50 hidden md:block"></span>
-                        <Badge variant="outline" className="font-mono text-[10px] rounded-sm border-border/50 py-0 h-5">
-                            {aboutData.education.period}
-                        </Badge>
+            <div className="pt-8">
+                <div className="flex items-center gap-2 mb-6">
+                    <GraduationCap className="w-4 h-4 text-muted-foreground" />
+                    <h3 className="text-xl font-semibold text-foreground">Education</h3>
+                </div>
+
+                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4">
+                    <div className="relative group">
+                        {/* Academic Node */}
+                        <div className="absolute -left-[31px] sm:-left-[39px] top-1 flex items-center justify-center">
+                            <span className="h-3 w-3 rounded-full bg-muted-foreground/40 border-2 border-background group-hover:bg-foreground/70 transition-colors"></span>
+                        </div>
+
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                                <h4 className="font-semibold text-base sm:text-lg text-foreground">
+                                    {aboutData.education.degree}
+                                </h4>
+                                <Badge
+                                    variant="outline"
+                                    className="font-mono text-[11px] text-muted-foreground rounded-md border-border/60 py-0.5 px-2 bg-secondary/30"
+                                >
+                                    {aboutData.education.period}
+                                </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                                {aboutData.education.school}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

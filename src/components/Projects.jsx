@@ -7,6 +7,8 @@ const Projects = () => {
             title: "POS Kasir \\- Full Stack Point of Sales | Personal Project",
             date: "June 2025 - Present",
             category: "Go",
+            iconType: "store",
+            summary: "Production-grade Point of Sales with real-time WebSocket sync, Redis cache-aside analytics, and single-port Go binary deployment.",
             stack: [
                 "Go (Fiber v3)",
                 "React 19",
@@ -37,6 +39,8 @@ const Projects = () => {
             title: "KirimKarya \\- Photo Delivery & Client Proofing Platform",
             date: "Mar 2026 - Present",
             category: "TypeScript",
+            iconType: "layers",
+            summary: "Photo delivery and client proofing platform featuring asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
             stack: [
                 "Bun",
                 "TypeScript",
@@ -74,20 +78,25 @@ const Projects = () => {
             <h2 className="text-3xl font-bold text-foreground mb-2">Projects</h2>
             
             {/* Notion Database View Tabs */}
-            <div className="flex items-center gap-1 border-b border-border/40 mb-4">
-                {categories.map(cat => (
-                    <button
-                        key={cat}
-                        onClick={() => setActiveFilter(cat)}
-                        className={`px-3 py-2 text-[13px] font-medium border-b-2 -mb-[1px] transition-colors ${
-                            activeFilter === cat
-                                ? 'border-foreground text-foreground'
-                                : 'border-transparent text-muted-foreground hover:text-foreground/70 hover:border-border'
-                        }`}
-                    >
-                        {cat}
-                    </button>
-                ))}
+            <div className="flex items-center gap-1 border-b border-border/50 mb-5 pb-1">
+                {categories.map(cat => {
+                    const count = cat === 'All' ? projects.length : projects.filter(p => p.category === cat).length;
+                    const isActive = activeFilter === cat;
+                    return (
+                        <button
+                            key={cat}
+                            onClick={() => setActiveFilter(cat)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 ${
+                                isActive
+                                    ? 'bg-secondary text-foreground font-semibold'
+                                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+                            }`}
+                        >
+                            <span>{cat}</span>
+                            <span className="font-mono text-[10px] text-muted-foreground/70">({count})</span>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Notion Gallery Grid View */}

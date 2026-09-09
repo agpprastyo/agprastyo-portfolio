@@ -92,14 +92,17 @@ const Home = () => {
                 {/* Page Sections */}
                 <div className="space-y-16">
                     <motion.section id="about" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 01 About"}</div>
                         <About />
                     </motion.section>
 
                     <motion.section id="projects" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 02 Projects"}</div>
                         <Projects />
                     </motion.section>
 
                     <motion.section id="contact" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 03 Contact"}</div>
                         <Contact />
                     </motion.section>
                 </div>

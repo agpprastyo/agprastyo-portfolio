@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { ExternalLink, Github, FileCode, X } from "lucide-react";
+import { ExternalLink, Github, FileCode, Store, Layers, X } from "lucide-react";
 
 const ProjectCard = ({ project }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -36,21 +36,26 @@ const ProjectCard = ({ project }) => {
     const source = project.githubUrl ?? fallbackLinks.source;
     const demo = project.demoUrl !== undefined ? project.demoUrl : fallbackLinks.demo;
 
+    const ProjectIcon = project.iconType === "store" ? Store : project.iconType === "layers" ? Layers : FileCode;
+
     return (
         <>
             {/* Gallery Card View (Button to open Modal) */}
             <div
-                className="border border-border/60 rounded-md overflow-hidden bg-card hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors duration-200 cursor-pointer shadow-sm min-h-[100px] flex flex-col justify-between"
+                className="border border-border/60 rounded-md overflow-hidden bg-card hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer shadow-sm min-h-[100px] flex flex-col justify-between"
                 onClick={() => setIsModalOpen(true)}
             >
-                <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 bg-secondary rounded-md">
-                            <FileCode className="w-5 h-5 text-muted-foreground" />
+                <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div className="p-2 bg-secondary rounded-md mt-0.5 flex-shrink-0">
+                            <ProjectIcon className="w-5 h-5 text-muted-foreground" />
                         </div>
                         <div>
                             <h3 className="font-semibold text-[16px] leading-tight text-foreground">{project.title.split('\\-')[0] || project.title}</h3>
                             <p className="font-mono text-[11px] text-muted-foreground mt-1">{project.date}</p>
+                            {project.summary && (
+                                <p className="text-[13px] text-foreground/70 leading-relaxed mt-2 max-w-md">{project.summary}</p>
+                            )}
                         </div>
                     </div>
 
@@ -140,7 +145,7 @@ const ProjectCard = ({ project }) => {
                         <div className="p-6 md:px-12 md:pb-12 relative -mt-10 md:-mt-12">
                             {/* Page Icon Over Cover */}
                             <div className="w-16 h-16 md:w-20 md:h-20 rounded-lg bg-background border-4 border-background flex items-center justify-center mb-6 shadow-sm">
-                                <FileCode className="h-8 w-8 md:h-10 md:w-10 text-muted-foreground" />
+                                <ProjectIcon className="h-8 w-8 md:h-10 md:w-10 text-muted-foreground" />
                             </div>
 
                             <h2 className="text-3xl md:text-4xl font-bold mb-2 tracking-tight">{project.title.split('\\-')[0] || project.title}</h2>

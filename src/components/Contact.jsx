@@ -22,7 +22,7 @@ const Contact = () => {
                     Feel free to reach out for collaborations or just a friendly hello.
                 </p>
 
-                <div className="flex flex-col gap-2 pt-2">
+                <div className="border border-border/50 rounded-md bg-secondary/20 px-4 py-3 flex flex-col gap-2 w-fit">
                     <div className="flex items-center gap-2">
                         <div className="flex items-center gap-3 text-foreground/80 hover:bg-secondary/50 p-1.5 -ml-1.5 rounded-md w-fit transition-colors">
                             <Mail className="w-4 h-4 text-muted-foreground" />
