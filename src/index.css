@@ -59,6 +59,12 @@
     }
 }
 
+/* Subtle Notion-style background grid pattern */
+.bg-notion-dots {
+    background-image: radial-gradient(hsl(var(--muted-foreground) / 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera (for specific containers if needed) */
 .no-scrollbar::-webkit-scrollbar {
     display: none;

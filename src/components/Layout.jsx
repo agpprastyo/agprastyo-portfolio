@@ -5,10 +5,10 @@ import FontToggle from "./FontToggle";
 
 const Layout = () => {
     return (
-        <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center">
+        <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center bg-notion-dots">
             
             {/* Fixed Header Elements (Theme Toggle + Font Toggle) */}
-            <div className="fixed top-6 right-6 md:right-12 z-[100] flex items-center gap-1">
+            <div className="fixed top-6 right-6 md:right-12 z-[100] flex items-center gap-1.5 p-1 rounded-full bg-background/80 backdrop-blur-md border border-border/60 shadow-sm">
                 <FontToggle />
                 <ThemeToggle />
             </div>
@@ -23,7 +23,7 @@ const Layout = () => {
                 
                 {/* Content bounded wrapper */}
                 <div className="w-full max-w-4xl min-h-full">
-                    <div className="pb-24 pt-12 md:pt-20">
+                    <div className="pb-24">
                         <Outlet />
                     </div>
                 </div>

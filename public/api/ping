@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "message": "pong",
+  "engineer": "Agung Prasetyo",
+  "role": "Backend Engineer",
+  "focus": ["Go", "Node.js", "Kubernetes", "PostgreSQL"]
+}
