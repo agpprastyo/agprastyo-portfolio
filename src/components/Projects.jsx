@@ -24,6 +24,29 @@ const Projects = () => {
             architecture: {
                 name: "Single-Port Binary + Cache-Aside + WebSocket Hub",
                 description: "Client traffic connects to an all-in-one Go Fiber binary that serves the React SPA statically and routes API endpoints. Real-time updates broadcast over a centralized WebSocket hub, while heavy query analytics bypass DB via Redis caching.",
+                mermaid: `graph LR
+    subgraph Client ["Client Layer"]
+        A["Cashier SPA"]
+        B["POS Terminal"]
+    end
+
+    subgraph Server ["Go Fiber v3 Service"]
+        C["API Gateway & Static Serve"]
+        D["WS Hub Manager"]
+        E["RBAC Middleware"]
+    end
+
+    subgraph Data ["Data & Cache Layer"]
+        F[("Redis Cache")]
+        G[("PostgreSQL (sqlc)")]
+    end
+
+    A -->|"HTTP Requests"| C
+    B <-->|"Live Bidirectional Sync"| D
+    C --> E
+    E -->|"Check Cache"| F
+    E -->|"Verified Queries"| G
+`,
                 steps: [
                     "Client SPA / POS Terminal",
                     "Go Fiber v3 Gateway & Middleware",
@@ -66,6 +89,33 @@ const Projects = () => {
             architecture: {
                 name: "Asynchronous Worker Pipeline + S3 Lifecycle Engine",
                 description: "Decoupled monorepo with high-throughput Hono API. High-resolution raw image ingestion queues background processing jobs into BullMQ/Redis for off-thread watermarking, thumbnail compression, and scheduled asset expiration via cron.",
+                mermaid: `graph LR
+    subgraph Frontend ["Client & Ingestion"]
+        U["Photographer / Client"]
+    end
+
+    subgraph API ["Bun + Hono API"]
+        H["Hono Gateway"]
+        Auth["Better Auth & Zod"]
+    end
+
+    subgraph Async ["Background Pipeline"]
+        Q[("BullMQ on Redis")]
+        W["Image Processing Workers"]
+    end
+
+    subgraph Storage ["Persistent Layer"]
+        S3[("S3 Object Storage")]
+        DB[("PostgreSQL (Drizzle)")]
+    end
+
+    U -->|"Upload & Proofing"| H
+    H --> Auth
+    Auth -->|"Push Job"| Q
+    Q -->|"Process Job"| W
+    W -->|"Store Assets"| S3
+    W -->|"Update Record"| DB
+`,
                 steps: [
                     "Client Upload Request",
                     "Hono API Validation & Session",

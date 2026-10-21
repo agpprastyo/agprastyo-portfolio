@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { ExternalLink, Github, FileCode, Store, Layers, X, ArrowRight } from "lucide-react";
+import MermaidDiagram from "./MermaidDiagram";
 
 const ProjectCard = ({ project }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -218,11 +219,21 @@ const ProjectCard = ({ project }) => {
                                     ))}
                                 </ul>
                             ) : (
-                                <div className="mb-8 space-y-4">
+                                <div className="mb-8 space-y-5">
                                     <p className="text-xs text-muted-foreground leading-relaxed">
                                         {project.architecture.description}
                                     </p>
                                     
+                                    {/* Mermaid Visual Diagram Custom Notion Styled */}
+                                    {project.architecture.mermaid && (
+                                        <div className="rounded-lg border border-border/70 bg-secondary/30 p-4 font-mono text-xs overflow-hidden">
+                                            <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-sans font-semibold mb-3">
+                                                System Architecture Diagram
+                                            </div>
+                                            <MermaidDiagram chart={project.architecture.mermaid} />
+                                        </div>
+                                    )}
+
                                     {/* Architecture Flow Stepper */}
                                     <div className="rounded-lg border border-border/60 bg-secondary/20 p-4 font-mono text-xs space-y-3">
                                         <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-sans font-semibold mb-2">Data & Request Lifecycle</div>
