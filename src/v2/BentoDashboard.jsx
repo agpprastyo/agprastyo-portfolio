@@ -112,10 +112,10 @@ export const BentoDashboard = () => {
             </header>
 
             {/* Draggable & Resizable Grid Canvas */}
-            <main ref={containerRef} className="flex-1 p-3 overflow-hidden relative z-10">
+            <main ref={containerRef} className="w-full flex-1 p-2 sm:p-3 overflow-hidden relative z-10">
                 {containerWidth > 0 && (
                     <ReactGridLayout
-                        className="layout h-full"
+                        className="layout w-full h-full"
                         layout={layout}
                         onLayoutChange={onLayoutChange}
                         cols={12}
@@ -124,7 +124,8 @@ export const BentoDashboard = () => {
                         draggableHandle=".drag-handle"
                         isResizable={true}
                         isDraggable={true}
-                        margin={[12, 12]}
+                        margin={[10, 10]}
+                        containerPadding={[0, 0]}
                         useCSSTransforms={true}
                     >
                         <div key="profile">
