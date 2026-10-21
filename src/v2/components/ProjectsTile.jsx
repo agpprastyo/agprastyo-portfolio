@@ -8,11 +8,9 @@ const projects = [
         title: "POS Kasir",
         subtitle: "Full Stack Point of Sales",
         category: "Go",
-        accent: "blue",
         icon: Store,
-        date: "Jun 2025 - Present",
         summary: "Production-grade Point of Sales with real-time WebSocket sync, Redis cache-aside analytics, and single-port Go binary deployment.",
-        stack: ["Go (Fiber v3)", "React 19", "PostgreSQL (sqlc)", "Redis", "WebSocket", "Docker"],
+        stack: ["Go (Fiber v3)", "React 19", "PostgreSQL (sqlc)", "Redis", "WebSocket Hub", "Docker"],
         github: "https://github.com/agpprastyo/POS-kasir",
         demo: "https://pos-kasir.agprastyo.com"
     },
@@ -21,11 +19,9 @@ const projects = [
         title: "KirimKarya",
         subtitle: "Photo Delivery & Client Proofing",
         category: "TypeScript",
-        accent: "purple",
         icon: Layers,
-        date: "Mar 2026 - Present",
         summary: "High-performance backend for image proofing with asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
-        stack: ["Bun", "TypeScript", "Hono", "PostgreSQL (Drizzle)", "BullMQ", "S3"],
+        stack: ["Bun", "TypeScript", "Hono", "PostgreSQL (Drizzle)", "BullMQ Worker", "S3 Storage"],
         github: "https://github.com/agpprastyo/KirimKarya",
         demo: null
     }
@@ -38,10 +34,8 @@ export const ProjectsTile = () => {
 
     return (
         <BentoCard 
-            id="projects" 
-            title="Production Projects" 
-            badge={`${selectedIdx + 1} of ${projects.length}`}
-            accent={active.accent}
+            title="Projects" 
+            badge={`${selectedIdx + 1}/${projects.length}`}
             action={
                 <div className="flex items-center gap-1">
                     {projects.map((p, idx) => (
@@ -50,8 +44,8 @@ export const ProjectsTile = () => {
                             onClick={() => setSelectedIdx(idx)}
                             className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                                 selectedIdx === idx
-                                    ? "bg-white/20 text-white font-semibold"
-                                    : "text-muted-foreground/60 hover:text-white"
+                                    ? "bg-white/10 text-white font-medium"
+                                    : "text-slate-500 hover:text-slate-300"
                             }`}
                         >
                             {p.title}
@@ -60,38 +54,38 @@ export const ProjectsTile = () => {
                 </div>
             }
         >
-            <div className="flex flex-col h-full justify-between gap-3">
+            <div className="flex flex-col h-full justify-between gap-2.5">
                 <div>
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                            <div className="p-2 rounded-xl bg-white/5 border border-white/10 text-white">
-                                <Icon className="w-5 h-5 text-sky-400" />
+                            <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-300">
+                                <Icon className="w-4 h-4 text-emerald-400" />
                             </div>
                             <div>
-                                <h3 className="font-bold text-white text-base leading-tight">
+                                <h3 className="font-semibold text-white text-sm leading-tight">
                                     {active.title}
                                 </h3>
-                                <p className="text-xs text-muted-foreground font-mono">
-                                    {active.subtitle} • {active.date}
+                                <p className="text-[11px] text-slate-500 font-mono">
+                                    {active.subtitle}
                                 </p>
                             </div>
                         </div>
 
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.03] text-slate-400 border border-white/[0.06]">
                             {active.category}
                         </span>
                     </div>
 
-                    <p className="text-xs text-slate-300/90 mt-3 leading-relaxed">
+                    <p className="text-xs text-slate-300/80 mt-2.5 leading-relaxed">
                         {active.summary}
                     </p>
 
                     {/* Stack tags */}
-                    <div className="flex flex-wrap gap-1.5 mt-3">
+                    <div className="flex flex-wrap gap-1 mt-2.5">
                         {active.stack.map(tag => (
                             <span 
                                 key={tag} 
-                                className="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[10px] font-mono text-slate-300"
+                                className="px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.05] text-[10px] font-mono text-slate-400"
                             >
                                 {tag}
                             </span>
@@ -100,16 +94,16 @@ export const ProjectsTile = () => {
                 </div>
 
                 {/* Footer Links */}
-                <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
                     <div className="flex items-center gap-2">
                         {active.github && (
                             <a
                                 href={active.github}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-mono border border-white/10 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-[11px] font-mono border border-white/[0.06] transition-colors"
                             >
-                                <Github className="w-3.5 h-3.5" />
+                                <Github className="w-3 h-3" />
                                 <span>Source</span>
                             </a>
                         )}
@@ -118,9 +112,9 @@ export const ProjectsTile = () => {
                                 href={active.demo}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-mono border border-sky-500/30 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[11px] font-mono border border-emerald-500/25 transition-colors"
                             >
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <ExternalLink className="w-3 h-3" />
                                 <span>Live Demo</span>
                             </a>
                         )}
@@ -128,10 +122,10 @@ export const ProjectsTile = () => {
 
                     <button
                         onClick={() => setSelectedIdx((selectedIdx + 1) % projects.length)}
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
                     >
-                        <span>Next Project</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <span>Switch</span>
+                        <ChevronRight className="w-3 h-3" />
                     </button>
                 </div>
             </div>

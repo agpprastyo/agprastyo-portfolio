@@ -3,31 +3,23 @@ import { Activity, Layers, Database, Zap, Cpu } from "lucide-react";
 
 export const MetricsTile = () => {
     const metrics = [
-        { label: "Platform Users", val: "10M+", sub: "High traffic production", icon: Activity, color: "text-emerald-400" },
-        { label: "Microservices", val: "18+", sub: "Go & Node.js ecosystem", icon: Layers, color: "text-sky-400" },
-        { label: "Active Listings", val: "100K+", sub: "Optimized DB queries", icon: Database, color: "text-amber-400" },
-        { label: "Uptime Focus", val: "99.9%", sub: "K8s GKE & GitOps", icon: Zap, color: "text-purple-400" }
+        { label: "Platform Users", val: "10M+", sub: "High traffic", icon: Activity },
+        { label: "Microservices", val: "18+", sub: "Go & Node.js", icon: Layers },
+        { label: "Active Listings", val: "100K+", sub: "Query optimized", icon: Database },
+        { label: "Uptime Focus", val: "99.9%", sub: "K8s GKE", icon: Zap }
     ];
 
     const techHighlights = [
-        { name: "Go (Golang)", category: "Core Language" },
-        { name: "Fiber v3", category: "Web Framework" },
-        { name: "sqlc", category: "Type-safe SQL" },
-        { name: "PostgreSQL", category: "Primary DB" },
-        { name: "Redis", category: "Cache Layer" },
-        { name: "Docker & K8s", category: "Deployment" },
-        { name: "ArgoCD", category: "GitOps" },
-        { name: "WebSockets", category: "Real-time" }
+        "Go (Golang)", "Fiber v3", "sqlc", "PostgreSQL",
+        "Redis", "Docker", "Kubernetes", "ArgoCD", "WebSockets"
     ];
 
     return (
         <BentoCard 
-            id="metrics" 
-            title="Production Metrics & Stack" 
-            badge="Audited" 
-            accent="amber"
+            title="Production Scale" 
+            badge="Audited"
         >
-            <div className="flex flex-col h-full justify-between gap-3">
+            <div className="flex flex-col h-full justify-between gap-2.5">
                 {/* 4 Stat Boxes */}
                 <div className="grid grid-cols-2 gap-2">
                     {metrics.map((m, i) => {
@@ -35,16 +27,16 @@ export const MetricsTile = () => {
                         return (
                             <div 
                                 key={i}
-                                className="p-2.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-white/10 transition-colors"
+                                className="p-2 rounded-lg bg-white/[0.025] border border-white/[0.05]"
                             >
-                                <div className="flex items-center justify-between text-muted-foreground/80 mb-1">
-                                    <span className="text-[10px] font-mono tracking-wider uppercase">{m.label}</span>
-                                    <Icon className={`w-3.5 h-3.5 ${m.color}`} />
+                                <div className="flex items-center justify-between text-slate-500 mb-0.5">
+                                    <span className="text-[10px] font-mono uppercase tracking-wider">{m.label}</span>
+                                    <Icon className="w-3 h-3 text-slate-400" />
                                 </div>
-                                <div className="text-xl font-bold font-mono text-white">
+                                <div className="text-lg font-bold font-mono text-white leading-tight">
                                     {m.val}
                                 </div>
-                                <div className="text-[10px] text-muted-foreground/70 truncate">
+                                <div className="text-[10px] text-slate-500 truncate">
                                     {m.sub}
                                 </div>
                             </div>
@@ -52,18 +44,18 @@ export const MetricsTile = () => {
                     })}
                 </div>
 
-                {/* Tech Badges Grid */}
+                {/* Tech Badges */}
                 <div>
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/80 mb-1.5 flex items-center gap-1.5">
-                        <Cpu className="w-3 h-3 text-amber-400" /> Core Tech Stack
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1">
+                        <Cpu className="w-3 h-3 text-emerald-400" /> Core Technologies
                     </div>
                     <div className="flex flex-wrap gap-1">
                         {techHighlights.map((t) => (
                             <span 
-                                key={t.name}
-                                className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300/90 text-[10px] font-mono"
+                                key={t}
+                                className="px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] text-slate-300 text-[10px] font-mono"
                             >
-                                {t.name}
+                                {t}
                             </span>
                         ))}
                     </div>

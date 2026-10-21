@@ -1,71 +1,24 @@
-import { GripVertical } from "lucide-react";
-
 export const BentoCard = ({ 
     title, 
     badge,
-    accent = "blue", // "emerald" | "blue" | "amber" | "purple" | "cyan" | "rose"
     children, 
     className = "",
-    action = null
+    action = null,
+    noPadding = false
 }) => {
-    const accentStyles = {
-        emerald: {
-            border: "border-emerald-500/30 hover:border-emerald-500/50",
-            glow: "bg-emerald-500/5",
-            dot: "bg-emerald-400",
-            badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-        },
-        blue: {
-            border: "border-sky-500/30 hover:border-sky-500/50",
-            glow: "bg-sky-500/5",
-            dot: "bg-sky-400",
-            badge: "bg-sky-500/10 text-sky-400 border-sky-500/20"
-        },
-        amber: {
-            border: "border-amber-500/30 hover:border-amber-500/50",
-            glow: "bg-amber-500/5",
-            dot: "bg-amber-400",
-            badge: "bg-amber-500/10 text-amber-400 border-amber-500/20"
-        },
-        purple: {
-            border: "border-purple-500/30 hover:border-purple-500/50",
-            glow: "bg-purple-500/5",
-            dot: "bg-purple-400",
-            badge: "bg-purple-500/10 text-purple-400 border-purple-500/20"
-        },
-        cyan: {
-            border: "border-cyan-500/30 hover:border-cyan-500/50",
-            glow: "bg-cyan-500/5",
-            dot: "bg-cyan-400",
-            badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
-        },
-        slate: {
-            border: "border-white/10 hover:border-white/20",
-            glow: "bg-white/5",
-            dot: "bg-slate-400",
-            badge: "bg-white/10 text-slate-300 border-white/10"
-        }
-    };
-
-    const style = accentStyles[accent] || accentStyles.blue;
-
     return (
         <div 
-            className={`h-full w-full rounded-2xl border backdrop-blur-xl bg-[#0e131f]/80 ${style.border} ${style.glow} shadow-xl flex flex-col overflow-hidden transition-all duration-200 group relative ${className}`}
+            className={`h-full w-full rounded-xl border border-white/[0.08] bg-[#0f1219]/90 backdrop-blur-md shadow-lg flex flex-col overflow-hidden hover:border-white/[0.14] transition-colors duration-200 group ${className}`}
         >
-            {/* Bento Card Header / Drag Handle */}
-            <div className="px-4 py-2.5 border-b border-white/5 flex items-center justify-between flex-shrink-0 select-none bg-white/[0.02]">
+            {/* Header */}
+            <div className="px-3.5 py-2 border-b border-white/[0.06] flex items-center justify-between flex-shrink-0 bg-white/[0.015] select-none">
                 <div className="flex items-center gap-2">
-                    {/* Drag Handle */}
-                    <div className="drag-handle cursor-grab active:cursor-grabbing p-1 -ml-1 text-muted-foreground/40 hover:text-white/80 transition-colors rounded">
-                        <GripVertical className="w-3.5 h-3.5" />
-                    </div>
-                    <span className={`w-2 h-2 rounded-full ${style.dot}`} />
-                    <span className="text-xs font-semibold tracking-wide text-white/90 uppercase font-mono">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" />
+                    <span className="text-[11px] font-mono font-medium tracking-wider text-slate-300 uppercase">
                         {title}
                     </span>
                     {badge && (
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${style.badge}`}>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-slate-400 border border-white/[0.06]">
                             {badge}
                         </span>
                     )}
@@ -78,8 +31,8 @@ export const BentoCard = ({
                 )}
             </div>
 
-            {/* Bento Card Body */}
-            <div className="flex-1 p-4 overflow-auto custom-bento-scroll">
+            {/* Body */}
+            <div className={`flex-1 overflow-hidden flex flex-col ${noPadding ? "" : "p-3.5"}`}>
                 {children}
             </div>
         </div>
