@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import ReactGridLayout, { useContainerWidth } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 
@@ -22,8 +22,7 @@ const DEFAULT_LAYOUT = [
 const STORAGE_KEY = "v2_neo_bento_layout";
 
 export const BentoDashboard = () => {
-    const containerRef = useRef(null);
-    const { width: containerWidth } = useContainerWidth({ elementRef: containerRef });
+    const { width: containerWidth, containerRef } = useContainerWidth({ initialWidth: 1920 });
     const [rowHeight, setRowHeight] = useState(60);
 
     const [layout, setLayout] = useState(() => {
@@ -49,7 +48,7 @@ export const BentoDashboard = () => {
         updateHeight();
         window.addEventListener("resize", updateHeight);
         return () => window.removeEventListener("resize", updateHeight);
-    }, []);
+    }, [containerRef]);
 
     const onLayoutChange = (newLayout) => {
         setLayout(newLayout);
