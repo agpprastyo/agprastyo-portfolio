@@ -1,61 +1,64 @@
 import profilePhoto from "../../assets/profile.webp";
 import { BentoCard } from "./BentoCard";
-import { MapPin, Briefcase, FileDown, Github, Linkedin, Mail } from "lucide-react";
+import { MapPin, Github, Linkedin, Mail, ArrowUpRight } from "lucide-react";
 
 export const ProfileTile = () => {
     return (
         <BentoCard 
-            title="Overview" 
-            badge="Open to Work"
+            title="SYS_PROFILE // 01" 
+            badge="AVAILABLE"
+            headerColor="bg-[#a3e635]" // Wasabi lime green
+            headerTextColor="text-black"
+            badgeColor="bg-black text-[#a3e635]"
+            borderColor="border-[#27272a]"
+            cardBg="bg-[#141417]"
+            accentBar="bg-[#a3e635]"
         >
-            <div className="flex flex-col h-full justify-between gap-2.5">
-                <div className="flex items-center gap-3.5">
-                    {/* Compact Avatar */}
+            <div className="flex flex-col h-full justify-between gap-3 text-white">
+                <div className="flex items-start gap-3.5">
+                    {/* Brutalist Avatar Frame */}
                     <div className="relative flex-shrink-0">
-                        <div className="w-14 h-14 rounded-xl overflow-hidden border border-white/10 ring-1 ring-white/5">
+                        <div className="w-16 h-16 border-2 border-black bg-[#a3e635] shadow-[3px_3px_0px_0px_#a3e635] overflow-hidden">
                             <img 
                                 src={profilePhoto} 
                                 alt="Agung Prasetyo" 
-                                className="w-full h-full object-cover"
+                                className="w-full h-full object-cover filter contrast-110"
                             />
                         </div>
-                        <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-[#0f1219]"></span>
-                        </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-base font-bold text-white tracking-tight leading-snug">
+                        <div className="inline-block px-1.5 py-0.5 bg-[#a3e635]/20 text-[#a3e635] border border-[#a3e635]/40 text-[10px] font-mono font-bold tracking-widest uppercase mb-1">
+                            BACKEND ENGINEER
+                        </div>
+                        <h1 className="text-xl font-black text-white tracking-tight uppercase leading-tight">
                             Agung Prasetyo
                         </h1>
-                        <p className="text-xs text-slate-400 font-mono">
-                            Backend Engineer (Go & Node.js)
-                        </p>
-                        <div className="flex items-center gap-2.5 text-[11px] text-slate-500 mt-1">
-                            <span className="inline-flex items-center gap-1">
-                                <MapPin className="w-3 h-3 text-slate-400" /> Sleman, ID
-                            </span>
-                            <span>•</span>
-                            <span className="inline-flex items-center gap-1 text-emerald-400/90 font-medium">
-                                <Briefcase className="w-3 h-3" /> Available
+                        <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 mt-1">
+                            <span className="flex items-center gap-1">
+                                <MapPin className="w-3 h-3 text-[#a3e635]" /> Sleman, Yogyakarta
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <p className="text-xs text-slate-300/80 leading-relaxed line-clamp-3">
-                    Shipped across 18+ services on a platform serving 10M+ users. Focused on high-performance REST APIs (Go Fiber, sqlc), Redis cache-aside, and GitOps CI/CD delivery on Kubernetes.
-                </p>
+                <div className="p-2.5 bg-black/60 border border-zinc-800 text-xs font-mono text-zinc-300 leading-relaxed space-y-1">
+                    <p className="font-semibold text-white">
+                        $ status: <span className="text-[#a3e635]">Open to High-Impact Roles</span>
+                    </p>
+                    <p className="text-[11px] text-zinc-400">
+                        Specialized in high-throughput Go (Fiber v3) & Node.js microservices, verified SQL with sqlc, Redis cache-aside, and GitOps deployments on Kubernetes.
+                    </p>
+                </div>
 
-                {/* Bottom Row Links */}
-                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
-                    <div className="flex items-center gap-1">
+                {/* Quick Brutalist Action Bar */}
+                <div className="flex items-center justify-between pt-2 border-t border-zinc-800 font-mono text-xs">
+                    <div className="flex items-center gap-2">
                         <a 
                             href="https://github.com/agpprastyo" 
                             target="_blank" 
                             rel="noreferrer"
-                            className="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+                            className="p-1.5 bg-zinc-900 hover:bg-[#a3e635] hover:text-black border border-zinc-700 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                             title="GitHub"
                         >
                             <Github className="w-3.5 h-3.5" />
@@ -64,14 +67,14 @@ export const ProfileTile = () => {
                             href="https://linkedin.com/in/agprastyo" 
                             target="_blank" 
                             rel="noreferrer"
-                            className="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+                            className="p-1.5 bg-zinc-900 hover:bg-[#38bdf8] hover:text-black border border-zinc-700 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                             title="LinkedIn"
                         >
                             <Linkedin className="w-3.5 h-3.5" />
                         </a>
                         <a 
                             href="mailto:me@agprastyo.com" 
-                            className="p-1.5 rounded-md hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
+                            className="p-1.5 bg-zinc-900 hover:bg-[#fb923c] hover:text-black border border-zinc-700 transition-colors shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                             title="Email"
                         >
                             <Mail className="w-3.5 h-3.5" />
@@ -82,10 +85,10 @@ export const ProfileTile = () => {
                         href="/resume.pdf" 
                         target="_blank" 
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border border-white/[0.08] text-[11px] font-mono transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#a3e635] text-black font-black text-xs border border-black shadow-[2px_2px_0px_0px_#ffffff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all uppercase"
                     >
-                        <FileDown className="w-3 h-3 text-emerald-400" />
-                        <span>Resume.pdf</span>
+                        <span>RESUME.PDF</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 stroke-[3]" />
                     </a>
                 </div>
             </div>

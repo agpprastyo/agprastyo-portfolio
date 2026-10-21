@@ -1,6 +1,12 @@
 export const BentoCard = ({ 
     title, 
     badge,
+    headerColor = "bg-[#18181b]", // solid header block
+    headerTextColor = "text-[#f4f4f5]",
+    badgeColor = "bg-[#27272a] text-[#a1a1aa]",
+    cardBg = "bg-[#121215]",
+    borderColor = "border-[#27272a]",
+    accentBar = null, // e.g. "bg-[#e11d48]"
     children, 
     className = "",
     action = null,
@@ -8,31 +14,37 @@ export const BentoCard = ({
 }) => {
     return (
         <div 
-            className={`h-full w-full rounded-xl border border-white/[0.08] bg-[#0f1219]/90 backdrop-blur-md shadow-lg flex flex-col overflow-hidden hover:border-white/[0.14] transition-colors duration-200 group ${className}`}
+            className={`h-full w-full rounded-none border-2 ${borderColor} ${cardBg} shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex flex-col overflow-hidden relative ${className}`}
         >
-            {/* Header */}
-            <div className="px-3.5 py-2 border-b border-white/[0.06] flex items-center justify-between flex-shrink-0 bg-white/[0.015] select-none">
-                <div className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80" />
-                    <span className="text-[11px] font-mono font-medium tracking-wider text-slate-300 uppercase">
+            {/* Optional Top Color Strip Accent */}
+            {accentBar && <div className={`w-full h-1.5 ${accentBar} flex-shrink-0`} />}
+
+            {/* Brutalist Header Block (acts as drag handle) */}
+            <div className={`drag-handle cursor-grab active:cursor-grabbing px-3 py-2 border-b-2 ${borderColor} ${headerColor} ${headerTextColor} flex items-center justify-between flex-shrink-0 select-none font-mono`}>
+                <div className="flex items-center gap-2 pointer-events-none">
+                    <span className="w-2.5 h-2.5 bg-black border border-white/40 inline-block shadow-[1px_1px_0px_0px_rgba(255,255,255,0.4)]" />
+                    <span className="text-xs font-black tracking-wider uppercase">
                         {title}
                     </span>
                     {badge && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-slate-400 border border-white/[0.06]">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 border border-black/30 uppercase ${badgeColor}`}>
                             {badge}
                         </span>
                     )}
                 </div>
 
                 {action && (
-                    <div className="flex items-center gap-1.5">
+                    <div 
+                        className="flex items-center gap-1.5 cursor-auto"
+                        onMouseDown={(e) => e.stopPropagation()}
+                    >
                         {action}
                     </div>
                 )}
             </div>
 
-            {/* Body */}
-            <div className={`flex-1 overflow-hidden flex flex-col ${noPadding ? "" : "p-3.5"}`}>
+            {/* Card Content Area */}
+            <div className={`flex-1 overflow-auto custom-bento-scroll ${noPadding ? "" : "p-3.5"}`}>
                 {children}
             </div>
         </div>

@@ -4,34 +4,34 @@ import MermaidDiagram from "../../components/MermaidDiagram";
 
 const charts = {
     pos: {
-        title: "POS Kasir (Single-Port Go + Cache-Aside)",
+        title: "POS KASIR (SINGLE-PORT GO + CACHE-ASIDE)",
         chart: `graph LR
-    classDef default fill:#151821,stroke:#2a3040,stroke-width:1px,color:#d1d5db;
-    Client["Client SPA"]
-    Go["Go Fiber Binary"]
-    Redis[("Redis Cache")]
-    PG[("PostgreSQL")]
+    classDef default fill:#18181b,stroke:#52525b,stroke-width:2px,color:#f4f4f5;
+    Client["CLIENT SPA"]
+    Go["GO FIBER V3"]
+    Redis[("REDIS CACHE")]
+    PG[("POSTGRESQL")]
 
-    Client -->|"HTTP API"| Go
-    Client <-->|"WS Hub"| Go
-    Go -->|"Cache-Aside"| Redis
-    Go -->|"sqlc Query"| PG
+    Client -->|"HTTP REST"| Go
+    Client <-->|"WS HUB"| Go
+    Go -->|"CACHE-ASIDE"| Redis
+    Go -->|"SQLC QUERY"| PG
 `
     },
     kirimkarya: {
-        title: "KirimKarya (Async Ingestion + Worker)",
+        title: "KIRIMKARYA (ASYNC WORKER PIPELINE)",
         chart: `graph LR
-    classDef default fill:#151821,stroke:#2a3040,stroke-width:1px,color:#d1d5db;
-    Client["Client Upload"]
-    Hono["Hono API Gateway"]
-    Bull[("BullMQ Redis")]
-    Worker["Image Worker"]
-    S3[("S3 Storage")]
+    classDef default fill:#18181b,stroke:#52525b,stroke-width:2px,color:#f4f4f5;
+    Client["CLIENT UPLOAD"]
+    Hono["HONO GATEWAY"]
+    Bull[("BULLMQ REDIS")]
+    Worker["IMAGE WORKER"]
+    S3[("S3 BUCKET")]
 
     Client --> Hono
-    Hono -->|"Queue Job"| Bull
+    Hono -->|"QUEUE TASK"| Bull
     Bull --> Worker
-    Worker -->|"Save Asset"| S3
+    Worker -->|"STORE ASSET"| S3
 `
     }
 };
@@ -41,38 +41,44 @@ export const ArchitectureTile = () => {
 
     return (
         <BentoCard 
-            title="Architecture Flow" 
-            badge="Interactive Diagram" 
+            title="SYSTEM_ARCHITECTURE // 05" 
+            badge="DATAFLOW"
+            headerColor="bg-[#38bdf8]" // Cyber Cyan/Blue
+            headerTextColor="text-black"
+            badgeColor="bg-black text-[#38bdf8]"
+            borderColor="border-[#27272a]"
+            cardBg="bg-[#121216]"
             action={
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 font-mono">
                     <button
                         onClick={() => setSelected("pos")}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
+                        className={`px-2 py-0.5 text-[10px] font-bold uppercase transition-all ${
                             selected === "pos"
-                                ? "bg-white/10 text-white font-medium"
-                                : "text-slate-500 hover:text-slate-300"
+                                ? "bg-black text-white shadow-[1px_1px_0px_0px_#ffffff]"
+                                : "bg-black/20 text-black hover:bg-black/40"
                         }`}
                     >
-                        POS Kasir
+                        POS KASIR
                     </button>
                     <button
                         onClick={() => setSelected("kirimkarya")}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
+                        className={`px-2 py-0.5 text-[10px] font-bold uppercase transition-all ${
                             selected === "kirimkarya"
-                                ? "bg-white/10 text-white font-medium"
-                                : "text-slate-500 hover:text-slate-300"
+                                ? "bg-black text-white shadow-[1px_1px_0px_0px_#ffffff]"
+                                : "bg-black/20 text-black hover:bg-black/40"
                         }`}
                     >
-                        KirimKarya
+                        KIRIMKARYA
                     </button>
                 </div>
             }
         >
-            <div className="flex flex-col h-full justify-between">
-                <div className="text-[11px] font-mono text-slate-500 mb-1">
-                    System: <span className="text-slate-300">{charts[selected].title}</span>
+            <div className="flex flex-col h-full justify-between font-mono">
+                <div className="text-[10px] uppercase font-bold text-zinc-400 mb-1 flex items-center justify-between">
+                    <span>FLOW: <span className="text-[#38bdf8]">{charts[selected].title}</span></span>
+                    <span className="text-zinc-600">{"// MERMAID SVG"}</span>
                 </div>
-                <div className="flex-1 flex items-center justify-center overflow-hidden min-h-0 bg-[#0c0e14]/50 rounded-lg border border-white/[0.03] p-1">
+                <div className="flex-1 flex items-center justify-center overflow-hidden min-h-0 bg-black/60 border border-zinc-800 p-2 shadow-inner">
                     <MermaidDiagram chart={charts[selected].chart} />
                 </div>
             </div>

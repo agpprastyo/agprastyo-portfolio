@@ -4,20 +4,21 @@ import { Copy, Check, CornerDownLeft } from "lucide-react";
 
 export const TerminalTile = () => {
     const [history, setHistory] = useState([
-        { type: "system", text: "agprastyo-kernel v2.4 initialized. Type 'help' for commands." }
+        { type: "system", text: "agprastyo-kernel v2.4 (x86_64). Ready. Type 'help'." },
+        { type: "output", text: "tip: run 'curl ping' or type 'skills' / 'projects'" }
     ]);
     const [input, setInput] = useState("");
     const [copied, setCopied] = useState(false);
     const bottomRef = useRef(null);
 
     const commands = {
-        help: "ping, skills, projects, contact, resume, clear, whoami",
-        whoami: "Agung Prasetyo — Backend Engineer (Go & Node.js microservices).",
-        ping: "200 OK • latency: 11ms • Cloudflare Edge function healthy",
-        skills: "Go, Fiber v3, sqlc, PostgreSQL, Redis, Docker, Kubernetes (GKE), ArgoCD, WebSockets",
-        projects: "POS Kasir (Go Fiber, sqlc, Redis, WS) | KirimKarya (Bun, Hono, BullMQ, S3)",
-        contact: "me@agprastyo.com | linkedin.com/in/agprastyo | github.com/agpprastyo",
-        resume: "/resume.pdf"
+        help: "AVAILABLE COMMANDS: ping, skills, projects, contact, resume, whoami, clear",
+        whoami: "Agung Prasetyo — Backend Engineer. Core: Go, Fiber v3, PostgreSQL, Redis, Kubernetes.",
+        ping: "200 OK • Latency: 9ms • Edge Status: ACTIVE • Handshake: Verified",
+        skills: "Go (Golang), Fiber v3, sqlc, PostgreSQL, MongoDB, Redis, Docker, Kubernetes (GKE), ArgoCD, WebSockets",
+        projects: "1. POS Kasir (Go Fiber, sqlc, Redis, WS)\n2. KirimKarya (Bun, Hono, BullMQ, S3)",
+        contact: "me@agprastyo.com // linkedin.com/in/agprastyo // github.com/agpprastyo",
+        resume: "Resume document served at /resume.pdf"
     };
 
     const handleCommand = (e) => {
@@ -31,7 +32,7 @@ export const TerminalTile = () => {
                 return;
             }
 
-            const output = commands[cmd] || `command not found: '${cmd}'. Type 'help'.`;
+            const output = commands[cmd] || `unknown command: '${cmd}'. Try 'help'.`;
             setHistory(prev => [
                 ...prev,
                 { type: "user", text: `$ ${input}` },
@@ -53,30 +54,35 @@ export const TerminalTile = () => {
 
     return (
         <BentoCard 
-            title="Terminal" 
-            badge="bash" 
+            title="SHELL_EXEC // 04" 
+            badge="BASH"
+            headerColor="bg-[#e879f9]" // Orchid Violet
+            headerTextColor="text-black"
+            badgeColor="bg-black text-[#e879f9]"
+            borderColor="border-[#27272a]"
+            cardBg="bg-[#101014]"
             action={
                 <button
                     onClick={copyCurl}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/[0.06] transition-colors"
+                    className="flex items-center gap-1 px-2 py-0.5 bg-black text-[#e879f9] border border-black font-mono text-[10px] font-bold uppercase transition-transform active:scale-95"
                     title="Copy curl command"
                 >
-                    {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    <span>{copied ? "Copied" : "curl ping"}</span>
+                    {copied ? <Check className="w-3 h-3 text-[#a3e635]" /> : <Copy className="w-3 h-3" />}
+                    <span>{copied ? "COPIED" : "CURL PING"}</span>
                 </button>
             }
         >
-            <div className="flex flex-col h-full font-mono text-xs text-slate-300">
+            <div className="flex flex-col h-full font-mono text-xs text-zinc-300">
                 <div className="flex-1 overflow-y-auto space-y-1.5 custom-bento-scroll pr-1">
                     {history.map((line, idx) => (
                         <div 
                             key={idx} 
                             className={`whitespace-pre-wrap leading-relaxed ${
                                 line.type === "user"
-                                    ? "text-emerald-400 font-semibold"
+                                    ? "text-[#a3e635] font-bold"
                                     : line.type === "system"
-                                    ? "text-slate-500 italic text-[11px]"
-                                    : "text-slate-300"
+                                    ? "text-zinc-500 text-[11px]"
+                                    : "text-zinc-200"
                             }`}
                         >
                             {line.text}
@@ -86,19 +92,19 @@ export const TerminalTile = () => {
                 </div>
 
                 {/* Input prompt */}
-                <div className="pt-2 border-t border-white/[0.06] flex items-center gap-2 flex-shrink-0">
-                    <span className="text-emerald-400 font-bold select-none text-xs">$</span>
+                <div className="pt-2 border-t border-zinc-800 flex items-center gap-2 flex-shrink-0">
+                    <span className="text-[#e879f9] font-black select-none text-xs">&gt;</span>
                     <input 
                         type="text"
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleCommand}
                         placeholder="type 'ping' or 'help'..."
-                        className="flex-1 bg-transparent border-none outline-none text-white text-xs placeholder:text-slate-600 font-mono"
+                        className="flex-1 bg-transparent border-none outline-none text-[#a3e635] text-xs placeholder:text-zinc-600 font-mono font-bold"
                         autoComplete="off"
                         spellCheck="false"
                     />
-                    <CornerDownLeft className="w-3 h-3 text-slate-600 flex-shrink-0" />
+                    <CornerDownLeft className="w-3 h-3 text-zinc-600 flex-shrink-0" />
                 </div>
             </div>
         </BentoCard>

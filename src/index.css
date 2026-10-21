@@ -65,6 +65,27 @@
     background-size: 24px 24px;
 }
 
+/* Custom Neo-Brutalist Resizing Handle for react-grid-layout */
+.react-grid-item > .react-resizable-handle {
+    width: 14px;
+    height: 14px;
+    bottom: 2px;
+    right: 2px;
+    cursor: se-resize;
+    background-image: none !important;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid #a3e635;
+    border-bottom: 2px solid #a3e635;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera (for specific containers if needed) */
 .no-scrollbar::-webkit-scrollbar {
     display: none;

@@ -1,27 +1,39 @@
 import { useState } from "react";
 import { BentoCard } from "./BentoCard";
-import { Store, Layers, ExternalLink, Github, ChevronRight } from "lucide-react";
+import { ExternalLink, Github, ArrowRight } from "lucide-react";
 
 const projects = [
     {
         id: "pos-kasir",
-        title: "POS Kasir",
-        subtitle: "Full Stack Point of Sales",
-        category: "Go",
-        icon: Store,
+        title: "POS KASIR",
+        badge: "GO // FIBER V3",
+        accent: "bg-[#38bdf8]", // Sky Blue
+        tagColor: "border-[#38bdf8] text-[#38bdf8]",
         summary: "Production-grade Point of Sales with real-time WebSocket sync, Redis cache-aside analytics, and single-port Go binary deployment.",
-        stack: ["Go (Fiber v3)", "React 19", "PostgreSQL (sqlc)", "Redis", "WebSocket Hub", "Docker"],
+        highlights: [
+            "Single-port Go binary serves both REST API and React SPA",
+            "Redis cache-aside layer eliminates heavy DB analytics latency",
+            "Global WebSocket Hub for live cashier sync across devices",
+            "Type-safe SQL queries verified at compile time with sqlc"
+        ],
+        stack: ["Go", "Fiber v3", "sqlc", "PostgreSQL", "Redis", "WebSocket", "Docker"],
         github: "https://github.com/agpprastyo/POS-kasir",
         demo: "https://pos-kasir.agprastyo.com"
     },
     {
         id: "kirimkarya",
-        title: "KirimKarya",
-        subtitle: "Photo Delivery & Client Proofing",
-        category: "TypeScript",
-        icon: Layers,
-        summary: "High-performance backend for image proofing with asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
-        stack: ["Bun", "TypeScript", "Hono", "PostgreSQL (Drizzle)", "BullMQ Worker", "S3 Storage"],
+        title: "KIRIMKARYA",
+        badge: "BUN // HONO",
+        accent: "bg-[#f43f5e]", // Rose Red
+        tagColor: "border-[#f43f5e] text-[#f43f5e]",
+        summary: "Photo delivery and client proofing platform featuring asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
+        highlights: [
+            "Decoupled monorepo: Hono Gateway, SvelteKit client & Workers",
+            "Asynchronous BullMQ worker pipeline for watermarking & resizing",
+            "Cron-based lifecycle jobs automating S3 asset cleanup",
+            "Session auth & role validation using Better Auth and Zod"
+        ],
+        stack: ["Bun", "TypeScript", "Hono", "PostgreSQL", "BullMQ", "S3 Storage"],
         github: "https://github.com/agpprastyo/KirimKarya",
         demo: null
     }
@@ -30,22 +42,26 @@ const projects = [
 export const ProjectsTile = () => {
     const [selectedIdx, setSelectedIdx] = useState(0);
     const active = projects[selectedIdx];
-    const Icon = active.icon;
 
     return (
         <BentoCard 
-            title="Projects" 
+            title="FEATURED_SHIPS // 02" 
             badge={`${selectedIdx + 1}/${projects.length}`}
+            headerColor={active.accent}
+            headerTextColor="text-black"
+            badgeColor="bg-black text-white"
+            borderColor="border-[#27272a]"
+            cardBg="bg-[#141417]"
             action={
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 font-mono">
                     {projects.map((p, idx) => (
                         <button
                             key={p.id}
                             onClick={() => setSelectedIdx(idx)}
-                            className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
+                            className={`px-2 py-0.5 text-[10px] font-bold uppercase transition-all ${
                                 selectedIdx === idx
-                                    ? "bg-white/10 text-white font-medium"
-                                    : "text-slate-500 hover:text-slate-300"
+                                    ? "bg-black text-white shadow-[1px_1px_0px_0px_#ffffff]"
+                                    : "bg-black/20 text-black hover:bg-black/40"
                             }`}
                         >
                             {p.title}
@@ -54,57 +70,56 @@ export const ProjectsTile = () => {
                 </div>
             }
         >
-            <div className="flex flex-col h-full justify-between gap-2.5">
+            <div className="flex flex-col h-full justify-between gap-2.5 font-mono">
                 <div>
-                    <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-300">
-                                <Icon className="w-4 h-4 text-emerald-400" />
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-white text-sm leading-tight">
-                                    {active.title}
-                                </h3>
-                                <p className="text-[11px] text-slate-500 font-mono">
-                                    {active.subtitle}
-                                </p>
-                            </div>
-                        </div>
-
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.03] text-slate-400 border border-white/[0.06]">
-                            {active.category}
+                    <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                        <h2 className="text-xl font-black text-white tracking-tight uppercase">
+                            {active.title}
+                        </h2>
+                        <span className={`text-[10px] font-bold px-1.5 py-0.5 border ${active.tagColor} uppercase`}>
+                            {active.badge}
                         </span>
                     </div>
 
-                    <p className="text-xs text-slate-300/80 mt-2.5 leading-relaxed">
+                    <p className="text-xs text-zinc-300 leading-relaxed font-sans mb-2">
                         {active.summary}
                     </p>
 
-                    {/* Stack tags */}
-                    <div className="flex flex-wrap gap-1 mt-2.5">
+                    {/* Bullet Highlights */}
+                    <div className="space-y-1 my-2 p-2 bg-black/40 border border-zinc-800 text-[11px] text-zinc-300">
+                        {active.highlights.slice(0, 3).map((h, i) => (
+                            <div key={i} className="flex items-start gap-1.5">
+                                <span className="text-[#a3e635] font-bold select-none">&gt;</span>
+                                <span className="line-clamp-1">{h}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Stack Badges */}
+                    <div className="flex flex-wrap gap-1 mt-1">
                         {active.stack.map(tag => (
                             <span 
                                 key={tag} 
-                                className="px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.05] text-[10px] font-mono text-slate-400"
+                                className="px-1.5 py-0.5 bg-zinc-900 border border-zinc-700 text-[10px] text-zinc-300 font-bold"
                             >
-                                {tag}
+                                #{tag}
                             </span>
                         ))}
                     </div>
                 </div>
 
-                {/* Footer Links */}
-                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                {/* Footer Action Links */}
+                <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-xs">
                     <div className="flex items-center gap-2">
                         {active.github && (
                             <a
                                 href={active.github}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-[11px] font-mono border border-white/[0.06] transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 hover:bg-white hover:text-black text-white border border-zinc-700 font-bold uppercase transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                             >
                                 <Github className="w-3 h-3" />
-                                <span>Source</span>
+                                <span>CODE</span>
                             </a>
                         )}
                         {active.demo && (
@@ -112,20 +127,20 @@ export const ProjectsTile = () => {
                                 href={active.demo}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-[11px] font-mono border border-emerald-500/25 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#38bdf8] text-black font-black border border-black uppercase transition-all shadow-[2px_2px_0px_0px_#ffffff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none"
                             >
-                                <ExternalLink className="w-3 h-3" />
-                                <span>Live Demo</span>
+                                <ExternalLink className="w-3 h-3 stroke-[3]" />
+                                <span>LIVE DEMO</span>
                             </a>
                         )}
                     </div>
 
                     <button
                         onClick={() => setSelectedIdx((selectedIdx + 1) % projects.length)}
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white font-bold uppercase transition-colors"
                     >
-                        <span>Switch</span>
-                        <ChevronRight className="w-3 h-3" />
+                        <span>NEXT SHIP</span>
+                        <ArrowRight className="w-3 h-3 text-[#a3e635]" />
                     </button>
                 </div>
             </div>
