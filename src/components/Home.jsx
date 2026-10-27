@@ -3,19 +3,13 @@ import About from "./About";
 import Projects from "./Projects";
 import Contact from "./Contact";
 import profilePhoto from "../assets/profile.webp";
-import { Github, Linkedin, Mail, MapPin, Briefcase, Terminal, Copy, Check, Sparkles, Activity, Layers, Database } from "lucide-react";
+import { Github, Linkedin, Mail, MapPin, Briefcase, Terminal, Copy, Check, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
 };
-
-const stats = [
-    { label: "Platform Users Served", value: "10M+", icon: Activity, detail: "across high-traffic production" },
-    { label: "Microservices", value: "18+", icon: Layers, detail: "Go & Node.js architecture" },
-    { label: "Active Listings Handled", value: "100K+", icon: Database, detail: "query optimized with Redis & sqlc" }
-];
 
 const Home = () => {
     const [copied, setCopied] = useState(false);
@@ -161,35 +155,6 @@ const Home = () => {
                             Designing resilient microservice architectures, high-concurrency database queries with sqlc & Redis, and automated GitOps CI/CD delivery on Kubernetes.
                         </span>
                     </div>
-                </motion.div>
-
-                {/* Engineering Metrics Highlight Bar (Notion Bento Grid) */}
-                <motion.div
-                    className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8"
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.25 }}
-                >
-                    {stats.map((stat, i) => {
-                        const Icon = stat.icon;
-                        return (
-                            <div 
-                                key={i} 
-                                className="group p-4 rounded-lg border border-border/60 bg-background/60 hover:bg-secondary/40 hover:border-border transition-all duration-200"
-                            >
-                                <div className="flex items-center justify-between text-muted-foreground mb-1.5">
-                                    <span className="text-xs font-mono tracking-tight uppercase">{stat.label}</span>
-                                    <Icon className="w-3.5 h-3.5 text-muted-foreground/70 group-hover:text-foreground transition-colors" />
-                                </div>
-                                <div className="text-2xl font-bold tracking-tight text-foreground mb-1">
-                                    {stat.value}
-                                </div>
-                                <div className="text-[11px] text-muted-foreground leading-tight">
-                                    {stat.detail}
-                                </div>
-                            </div>
-                        );
-                    })}
                 </motion.div>
 
                 {/* Interactive Backend Ping Snippet */}
