@@ -39,7 +39,7 @@ const FontToggle = () => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-muted-foreground hover:text-foreground"
+                className="h-8 px-2.5 rounded-l-full rounded-r-sm flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-muted-foreground hover:text-foreground"
                 aria-label="Change font"
             >
                 <Type className="w-4 h-4" />
