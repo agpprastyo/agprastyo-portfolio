@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { Button } from "./ui/button";
 
 export function ThemeToggle() {
     const [theme, setTheme] = useState(
@@ -19,8 +18,13 @@ export function ThemeToggle() {
     };
 
     return (
-        <Button variant="ghost" size="icon" onClick={toggleTheme} title="Toggle theme" className="text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5">
+        <button
+            onClick={toggleTheme}
+            title="Toggle theme"
+            className="h-8 px-2.5 rounded-r-full rounded-l-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            aria-label="Toggle theme"
+        >
             {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-        </Button>
+        </button>
     );
 }

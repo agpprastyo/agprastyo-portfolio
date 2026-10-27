@@ -8,7 +8,7 @@ const Layout = () => {
         <div className="min-h-screen w-full bg-background text-foreground flex flex-col items-center bg-notion-dots">
             
             {/* Fixed Header Elements (Theme Toggle + Font Toggle) */}
-            <div className="fixed top-6 right-6 md:right-12 z-[100] flex items-center gap-1.5 p-1 rounded-full bg-background/80 backdrop-blur-md border border-border/60 shadow-sm">
+            <div className="fixed top-6 right-6 md:right-12 z-[100] flex items-center gap-0.5 p-1 rounded-full bg-background/80 backdrop-blur-md border border-border/60 shadow-sm">
                 <FontToggle />
                 <ThemeToggle />
             </div>
