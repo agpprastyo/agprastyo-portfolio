@@ -16,7 +16,7 @@ export const TerminalTile = () => {
         whoami: "Agung Prasetyo — Backend Engineer. Core: Go, Fiber v3, PostgreSQL, Redis, Kubernetes.",
         ping: "200 OK • Latency: 9ms • Edge Status: ACTIVE • Handshake: Verified",
         skills: "Go (Golang), Fiber v3, sqlc, PostgreSQL, MongoDB, Redis, Docker, Kubernetes (GKE), ArgoCD, WebSockets",
-        projects: "1. POS Kasir (Go Fiber, sqlc, Redis, WS)\n2. KirimKarya (Bun, Hono, BullMQ, S3)",
+        projects: "1. POS Kasir (Cloudflare Workers, Hono, D1, Durable Objects, React 19)\n2. Kinetiq (Go Fiber, TimescaleDB, Redis Streams, SvelteKit 5)",
         contact: "me@agprastyo.com // linkedin.com/in/agprastyo // github.com/agpprastyo",
         resume: "Resume document served at /resume.pdf"
     };

@@ -5,137 +5,116 @@ import { LayoutGrid, Table, ExternalLink, Github, Store, Layers, FileCode } from
 const Projects = () => {
     const projects = [
         {
-            title: "POS Kasir \\- Full Stack Point of Sales | Personal Project",
+            title: "POS Kasir \\- Serverless Point of Sales System | Personal Project",
             date: "June 2025 - Present",
-            category: "Go",
+            category: "TypeScript",
             iconType: "store",
-            summary: "Production-grade Point of Sales with real-time WebSocket sync, Redis cache-aside analytics, and single-port Go binary deployment.",
+            summary: "Serverless POS platform on Cloudflare Edge (Workers, D1, KV, R2, Durable Objects) with Better Auth RBAC, Midtrans QRIS payments, and real-time multi-cashier sync.",
             stack: [
-                "Go (Fiber v3)",
+                "Cloudflare Workers (Hono)",
                 "React 19",
-                "PostgreSQL (sqlc)",
-                "Redis",
-                "WebSocket",
-                "Sentry",
-                "Cloudflare R2",
-                "Docker",
-                "GitHub Actions"
+                "D1",
+                "KV",
+                "R2",
+                "Durable Objects",
+                "Better Auth"
             ],
             architecture: {
-                name: "Single-Port Binary + Cache-Aside + WebSocket Hub",
-                description: "Client traffic connects to an all-in-one Go Fiber binary that serves the React SPA statically and routes API endpoints. Real-time updates broadcast over a centralized WebSocket hub, while heavy query analytics bypass DB via Redis caching.",
+                name: "Cloudflare Edge + Durable Objects + D1/KV/R2",
+                description: "Client SPA on Cloudflare Pages communicates with a Hono API running on Cloudflare Workers. Real-time multi-cashier order synchronization is handled by Cloudflare Durable Objects (OrderSyncDO), backed by D1, KV, and R2 storage.",
                 mermaid: `graph LR
     subgraph Client ["Client Layer"]
-        A["Cashier SPA"]
-        B["POS Terminal"]
+        A["Cashier SPA (React 19)"]
+        B["Thermal Printer (ESC/POS)"]
     end
 
-    subgraph Server ["Go Fiber v3 Service"]
-        C["API Gateway & Static Serve"]
-        D["WS Hub Manager"]
-        E["RBAC Middleware"]
+    subgraph Edge ["Cloudflare Edge"]
+        C["Workers (Hono API)"]
+        D["Durable Objects (OrderSyncDO)"]
+        E["Better Auth RBAC"]
     end
 
-    subgraph Data ["Data & Cache Layer"]
-        F[("Redis Cache")]
-        G[("PostgreSQL (sqlc)")]
+    subgraph Data ["Storage Layer"]
+        F[("Cloudflare D1")]
+        G[("KV & R2")]
     end
 
     A -->|"HTTP Requests"| C
-    B <-->|"Live Bidirectional Sync"| D
+    A <-->|"Real-time Sync"| D
+    A -->|"Network / Web Bluetooth"| B
     C --> E
-    E -->|"Check Cache"| F
-    E -->|"Verified Queries"| G
+    E --> F
+    E --> G
 `,
                 steps: [
-                    "Client SPA / POS Terminal",
-                    "Go Fiber v3 Gateway & Middleware",
-                    "Redis Cache-Aside Layer",
-                    "PostgreSQL (sqlc verified)",
-                    "Real-time WebSocket Hub"
+                    "React 19 SPA & ESC/POS Printer",
+                    "Cloudflare Workers (Hono) + Better Auth",
+                    "Durable Objects (OrderSyncDO) Sync",
+                    "Cloudflare D1, KV & R2 Storage"
                 ]
             },
             description: [
-                "Engineered a production-ready POS system with a focus on real-time state synchronization, high-performance analytics, and observability.",
-                "Implemented **Real-time Synchronization** using a global WebSocket Hub to broadcast order updates and shift status across multiple cashier instances.",
-                "Optimized **Analytics Dashboard** performance by implementing **Redis cache-aside logic** for complex sales and product performance reports.",
-                "Enhanced system reliability with **Observability** upgrades, including log/slog structured logging and **Sentry SDK** for request-scoped error tracking and panic recovery.",
-                "Designed a secure **RBAC system** integrated into both Backend middleware and Frontend UI components (shadcn/ui), ensuring granular permission-based access.",
-                "Designed a **Single-Port Deployment** strategy where a high-performance Go binary serves both the REST API and the React SPA, simplifying infrastructure.",
-                "Developed an **Automated Maintenance Pipeline** featuring a daily cron-based database reset (Wipe & Re-seed) to ensure demo environment consistency.",
-                "Established a robust **CI/CD workflow** via GitHub Actions, including automated builds, Docker image versioning (v1.4.0+), and Tailscale-secured deployments.",
-                "Maintained **unit tests for core business logic** (Orders & Auth) using mockgen and pgxmock to ensure system stability during architectural migrations."
+                "Architected a serverless POS platform on **Cloudflare Edge** (**Workers, D1, KV, R2, Pages**) with **Better Auth RBAC**, multi-variant inventory management, shift reconciliation, and **Midtrans QRIS** payments.",
+                "Implemented **real-time multi-cashier order synchronization** via **Cloudflare Durable Objects (OrderSyncDO)** and **ESC/POS thermal receipt printing** over network and Web Bluetooth."
             ],
             githubUrl: "https://github.com/agpprastyo/POS-kasir",
-            demoUrl: "https://pos-kasir.agprastyo.com",
-            links: "POS Kasir \\- Full Stack Point of Sales | Personal Project | [Source Code](https://github.com/agpprastyo/POS-kasir) | [Live Demo](https://pos-kasir.agprastyo.com)"
+            demoUrl: "https://kasir.agprastyo.com",
+            links: "POS Kasir \\- Serverless Point of Sales System | Personal Project | [Source Code](https://github.com/agpprastyo/POS-kasir) | [Live Demo](https://kasir.agprastyo.com)"
         },
         {
-            title: "KirimKarya \\- Photo Delivery & Client Proofing Platform",
-            date: "Mar 2026 - Present",
-            category: "TypeScript",
+            title: "Kinetiq \\- Open-Source Event Telemetry & Product Analytics Engine",
+            date: "2026 - Present",
+            category: "Go",
             iconType: "layers",
-            summary: "Photo delivery and client proofing platform featuring asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
+            summary: "High-throughput event ingestion and telemetry platform in Go (Fiber) with non-blocking Redis Streams queueing, PostgreSQL/TimescaleDB storage, and a multi-tenant SvelteKit 5 analytics dashboard.",
             stack: [
-                "Bun",
-                "TypeScript",
-                "Hono",
-                "PostgreSQL (Drizzle ORM)",
-                "Redis",
-                "BullMQ",
-                "S3",
-                "SvelteKit"
+                "Go (Fiber)",
+                "PostgreSQL/TimescaleDB",
+                "Redis Streams",
+                "SvelteKit 5",
+                "Better Auth",
+                "Docker"
             ],
             architecture: {
-                name: "Asynchronous Worker Pipeline + S3 Lifecycle Engine",
-                description: "Decoupled monorepo with high-throughput Hono API. High-resolution raw image ingestion queues background processing jobs into BullMQ/Redis for off-thread watermarking, thumbnail compression, and scheduled asset expiration via cron.",
+                name: "Go Fiber Ingestion + Redis Streams + TimescaleDB",
+                description: "High-throughput Go (Fiber) ingestion API pushes telemetry events into non-blocking Redis Streams. Batch consumer workers write time-series data to PostgreSQL/TimescaleDB, powering a multi-tenant SvelteKit 5 analytics dashboard.",
                 mermaid: `graph LR
-    subgraph Frontend ["Client & Ingestion"]
-        U["Photographer / Client"]
+    subgraph Ingestion ["Client & Ingestion"]
+        SDK["Client SDK / Webhooks"]
     end
 
-    subgraph API ["Bun + Hono API"]
-        H["Hono Gateway"]
-        Auth["Better Auth & Zod"]
+    subgraph API ["Go (Fiber) Engine"]
+        F["Fiber Ingestion API"]
+        Q[("Redis Streams")]
+        W["Batch Consumer Workers"]
     end
 
-    subgraph Async ["Background Pipeline"]
-        Q[("BullMQ on Redis")]
-        W["Image Processing Workers"]
+    subgraph Storage ["Time-Series & Dashboard"]
+        DB[("PostgreSQL / TimescaleDB")]
+        UI["SvelteKit 5 Dashboard"]
     end
 
-    subgraph Storage ["Persistent Layer"]
-        S3[("S3 Object Storage")]
-        DB[("PostgreSQL (Drizzle)")]
-    end
-
-    U -->|"Upload & Proofing"| H
-    H --> Auth
-    Auth -->|"Push Job"| Q
-    Q -->|"Process Job"| W
-    W -->|"Store Assets"| S3
-    W -->|"Update Record"| DB
+    SDK -->|"Events (API Key)"| F
+    F -->|"Non-blocking XADD"| Q
+    Q -->|"Batch Consume"| W
+    W -->|"Time-Series Write"| DB
+    UI -->|"Funnels & Retention"| DB
 `,
                 steps: [
-                    "Client Upload Request",
-                    "Hono API Validation & Session",
-                    "BullMQ & Redis Queue",
-                    "Background Image Workers",
-                    "S3 Object Storage & DB Sync"
+                    "Event Ingestion (Go Fiber)",
+                    "Non-blocking Redis Streams Queue",
+                    "Batch Consumer Workers",
+                    "PostgreSQL / TimescaleDB Storage",
+                    "Multi-tenant SvelteKit 5 Dashboard"
                 ]
             },
             description: [
-                "Engineered a high-performance backend architecture designed to support image delivery, background processing, and scalable file storage.",
-                "Designed a **monorepo architecture** separating API services, frontend applications, and background worker services.",
-                "Built an **asynchronous image processing pipeline** using Redis and BullMQ to handle heavy tasks such as watermarking and thumbnail generation.",
-                "Implemented **background workers** to offload CPU-intensive image processing and maintain fast API response times.",
-                "Integrated **S3-compatible object storage** for scalable image uploads and file management.",
-                "Developed automated **cron-based lifecycle jobs** to remove expired gallery assets from storage and database.",
-                "Secured API endpoints using **Better Auth session management, RBAC authorization, and strict request validation using Zod**."
+                "Built a high-throughput event ingestion and telemetry platform in **Go (Fiber)** backed by non-blocking **Redis Streams** queueing and batch consumer workers writing to **PostgreSQL/TimescaleDB**.",
+                "Engineered a multi-tenant **SvelteKit 5** analytics dashboard with conversion funnels, retention tracking, project-scoped API keys, **RBAC**, and **HMAC-signed webhooks** with circuit-breaker retries."
             ],
-            githubUrl: "https://github.com/agpprastyo/KirimKarya",
+            githubUrl: "https://github.com/agpprastyo/kinetiq",
             demoUrl: null,
-            links: "KirimKarya \\- Photo Delivery & Client Proofing Platform | [Source Code](https://github.com/agpprastyo/KirimKarya)"
+            links: "Kinetiq \\- Open-Source Event Telemetry & Product Analytics Engine | [Source Code](https://github.com/agpprastyo/kinetiq)"
         }
     ];
 

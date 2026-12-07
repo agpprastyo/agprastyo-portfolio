@@ -6,35 +6,35 @@ const projects = [
     {
         id: "pos-kasir",
         title: "POS KASIR",
-        badge: "GO // FIBER V3",
+        badge: "CLOUDFLARE // HONO",
         accent: "bg-[#38bdf8]", // Sky Blue
         tagColor: "border-[#38bdf8] text-[#38bdf8]",
-        summary: "Production-grade Point of Sales with real-time WebSocket sync, Redis cache-aside analytics, and single-port Go binary deployment.",
+        summary: "Serverless POS platform on Cloudflare Edge (Workers, D1, KV, R2, Durable Objects) with Better Auth RBAC, Midtrans QRIS payments, and real-time multi-cashier sync.",
         highlights: [
-            "Single-port Go binary serves both REST API and React SPA",
-            "Redis cache-aside layer eliminates heavy DB analytics latency",
-            "Global WebSocket Hub for live cashier sync across devices",
-            "Type-safe SQL queries verified at compile time with sqlc"
+            "Cloudflare Edge (Workers, D1, KV, R2, Pages) with Better Auth RBAC",
+            "Multi-variant inventory management, shift reconciliation, and Midtrans QRIS",
+            "Real-time multi-cashier order sync via Durable Objects (OrderSyncDO)",
+            "ESC/POS thermal receipt printing over network and Web Bluetooth"
         ],
-        stack: ["Go", "Fiber v3", "sqlc", "PostgreSQL", "Redis", "WebSocket", "Docker"],
+        stack: ["Hono", "React 19", "D1", "KV", "R2", "Durable Objects", "Better Auth"],
         github: "https://github.com/agpprastyo/POS-kasir",
-        demo: "https://pos-kasir.agprastyo.com"
+        demo: "https://kasir.agprastyo.com"
     },
     {
-        id: "kirimkarya",
-        title: "KIRIMKARYA",
-        badge: "BUN // HONO",
+        id: "kinetiq",
+        title: "KINETIQ",
+        badge: "GO // FIBER",
         accent: "bg-[#f43f5e]", // Rose Red
         tagColor: "border-[#f43f5e] text-[#f43f5e]",
-        summary: "Photo delivery and client proofing platform featuring asynchronous BullMQ/Redis worker pipelines and automated S3 storage lifecycle jobs.",
+        summary: "Open-source event telemetry and product analytics engine in Go (Fiber) with Redis Streams queueing, PostgreSQL/TimescaleDB, and a multi-tenant SvelteKit 5 dashboard.",
         highlights: [
-            "Decoupled monorepo: Hono Gateway, SvelteKit client & Workers",
-            "Asynchronous BullMQ worker pipeline for watermarking & resizing",
-            "Cron-based lifecycle jobs automating S3 asset cleanup",
-            "Session auth & role validation using Better Auth and Zod"
+            "High-throughput event ingestion in Go (Fiber) with Redis Streams",
+            "Batch consumer workers writing to PostgreSQL/TimescaleDB",
+            "Multi-tenant SvelteKit 5 dashboard with funnels & retention tracking",
+            "Project-scoped API keys, RBAC & HMAC-signed webhooks with retries"
         ],
-        stack: ["Bun", "TypeScript", "Hono", "PostgreSQL", "BullMQ", "S3 Storage"],
-        github: "https://github.com/agpprastyo/KirimKarya",
+        stack: ["Go", "Fiber", "TimescaleDB", "Redis Streams", "SvelteKit 5", "Docker"],
+        github: "https://github.com/agpprastyo/kinetiq",
         demo: null
     }
 ];

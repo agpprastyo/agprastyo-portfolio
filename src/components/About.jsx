@@ -16,7 +16,7 @@ const About = () => {
     const googleDocExportUrl = "/resume.pdf";
 
     const aboutData = {
-        summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js** microservices, with production experience across **18+ services** on a platform serving **10M+ users** and **100,000+ active listings**. Experienced in designing high-performance REST APIs, query optimization under real traffic, and shipping to Kubernetes behind feature flags — consistently focused on authentication security, observability, and test coverage.",
+        summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js / TypeScript** microservices. Previously delivered production features across distributed services at Dealls, owning the full lifecycle from API design and PostgreSQL/MongoDB optimization to Redis caching, automated testing (Testcontainers, mockgen), and Helm/ArgoCD deployment. Experienced in building resilient RESTful APIs, WebSockets, and tiered rate limiting, with **Claude Code** integrated into daily agentic development workflows.",
         skills: [
             {
                 category: "Backend Development",
@@ -100,16 +100,17 @@ const About = () => {
         ],
         experience: [
             {
-                role: "Backend Engineering — Associate",
-                period: "June 2026 - Present",
-                company: "Dealls – Jobs, CV & Mentoring — Yogyakarta (On-site)",
+                role: "Associate Backend Engineer",
+                period: "June 2026 - November 2026",
+                company: "Dealls – Jobs, CV & Mentoring — Yogyakarta, Indonesia",
                 points: [
-                    "Delivered backend features across **18+ microservices** in a Go and Node.js platform powering the **Dealls job portal & ATS**, **KantorKu HRIS**, and **AI CV Analyzer**, owning work end-to-end from API design to Helm/ArgoCD production rollout.",
-                    "Hardened authentication against bot abuse by rolling out **Cloudflare Turnstile** across multiple auth services, and rebuilt the **OTP system** with tiered rate limiting, Redis atomic counters, and **Unleash feature flags**.",
-                    "Reduced HRIS attendance query load by designing a **denormalized read model** with paginated backfill, periodic reconciliation, and feature-flagged cutover.",
-                    "Executed **production resource rightsizing across 40+ Kubernetes workloads** on GKE, tuning Helm values and autoscaling bounds without service disruption.",
-                    "Built the **Export Application document management module** using **MongoDB aggregation pipelines**, with pagination, audit logging, and scope-based access masking.",
-                    "Wrote comprehensive **unit and integration tests** (Testcontainers, mockgen, MongoDB seed fixtures) and kept CI green under strict golangci-lint and ESLint gates."
+                    "Delivered backend features across distributed microservices powering the job portal, ATS, and HRIS platforms, owning work end-to-end from API design to **Helm/ArgoCD** rollout.",
+                    "Hardened authentication against bot abuse by rolling out **Cloudflare Turnstile** token verification across multiple auth services without breaking existing clients.",
+                    "Rebuilt the **OTP verification system** with cryptographically secure generation, tiered rate limiting with exponential backoff, **Redis** atomic counters, WhatsApp phone verification, and **Unleash** feature flags.",
+                    "Reduced attendance query load on the HRIS product by designing a **denormalized read model** with paginated backfill, periodic reconciliation, and feature-flagged reads.",
+                    "Built a document management module (list, stats, download, soft-delete) on **MongoDB aggregation pipelines** with pagination, audit logging, and scope-based authorization.",
+                    "Stabilized **Google Gemini-powered CV analysis** service by decoupling model configuration, adding request timeouts and resilient response parsing, and building an evaluation harness with diverse fixtures.",
+                    "Wrote unit and integration tests using **Testcontainers**, **mockgen**, and seed fixtures under strict **golangci-lint** quality gates."
                 ]
             },
             {
@@ -117,19 +118,8 @@ const About = () => {
                 period: "February 2024 - May 2024",
                 company: "PT. Solusi Digital Handal — Yogyakarta",
                 points: [
-                    "Converted **20+ Figma UI designs** into pixel-perfect Flutter widgets across various screen sizes.",
-                    "Integrated multiple REST APIs into mobile applications for real-time data retrieval.",
-                    "Implemented **Bloc state management** to improve maintainability and code structure."
-                ]
-            },
-            {
-                role: "Staff Photographer",
-                period: "July 2021 - March 2026",
-                company: "Laris Studio — Sleman, Yogyakarta",
-                points: [
-                    "Handled client projects from planning to delivery, ensuring high customer satisfaction.",
-                    "Managed time and priorities effectively to meet strict deadlines.",
-                    "Developed strong discipline, responsibility, and client communication skills."
+                    "Converted **20+ Figma UI designs** into responsive Flutter widgets across diverse device form factors.",
+                    "Integrated multiple REST APIs for real-time data retrieval and implemented **Bloc state management** for maintainable code structure."
                 ]
             }
         ],
