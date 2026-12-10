@@ -39,3 +39,9 @@ npm run build
 npm run preview
 ```
 
+## Contact Form (Cloudflare Pages Function)
+
+The contact form submits to `/api/contact` (`functions/api/contact.js`), which sends emails via the [Resend](https://resend.com/) REST API.
+
+Set `RESEND_API_KEY` as a secret/environment variable in your Cloudflare Pages project settings (or in `.dev.vars` when testing locally with `wrangler pages dev`). See `.env.example` for reference.
+

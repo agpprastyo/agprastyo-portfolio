@@ -9,6 +9,7 @@
     "deploy": "gh-pages -d dist",
     "build": "vite build",
     "check": "eslint src --ext jsx --report-unused-disable-directives --max-warnings 0",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "pre-commit": "check",

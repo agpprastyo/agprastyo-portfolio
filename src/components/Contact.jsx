@@ -2,16 +2,96 @@ import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { Mail, MapPin, Send, Copy, Check, Linkedin, MessageSquare } from "lucide-react";
+import {
+    Mail,
+    MapPin,
+    Send,
+    Copy,
+    Check,
+    Linkedin,
+    MessageSquare,
+    Loader2,
+    CheckCircle2,
+    AlertCircle,
+} from "lucide-react";
+
+const INITIAL_FORM = {
+    name: "",
+    email: "",
+    message: "",
+    website: "",
+};
 
 const Contact = () => {
     const [copied, setCopied] = useState(false);
+    const [formData, setFormData] = useState(INITIAL_FORM);
+    const [status, setStatus] = useState("idle");
+    const [feedback, setFeedback] = useState("");
 
     const handleCopy = () => {
         navigator.clipboard.writeText("me@agprastyo.com");
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        if (status === "error" || status === "success") {
+            setStatus("idle");
+            setFeedback("");
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (status === "submitting") return;
+
+        const name = formData.name.trim();
+        const email = formData.email.trim();
+        const message = formData.message.trim();
+
+        if (!name || !email || !message) {
+            setStatus("error");
+            setFeedback("Please fill in your name, email, and message.");
+            return;
+        }
+
+        setStatus("submitting");
+        setFeedback("");
+
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    message,
+                    website: formData.website,
+                }),
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                setStatus("error");
+                setFeedback(data.error || "Failed to send message. Please try again.");
+                return;
+            }
+
+            setStatus("success");
+            setFeedback(data.message || "Your message has been sent. Thanks for reaching out!");
+            setFormData(INITIAL_FORM);
+        } catch {
+            setStatus("error");
+            setFeedback("Network error. Please check your connection and try again.");
+        }
+    };
+
+    const isSubmitting = status === "submitting";
 
     return (
         <div className="space-y-6 pt-6 max-w-2xl">
@@ -85,19 +165,21 @@ const Contact = () => {
                     </div>
                 </div>
 
-                {/* Simple Form */}
-                <form 
-                    className="space-y-4 pt-4" 
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        const formData = new FormData(e.currentTarget);
-                        const name = formData.get('name');
-                        const email = formData.get('email');
-                        const message = formData.get('message');
-                        const mailtoUrl = `mailto:me@agprastyo.com?subject=Contact from ${name}&body=From: ${name} (${email})%0D%0A%0D%0AMessage:%0D%0A${message}`;
-                        window.location.href = mailtoUrl;
-                    }}
-                >
+                {/* Contact Form */}
+                <form className="space-y-4 pt-4" onSubmit={handleSubmit}>
+                    {/* Honeypot field for basic bot filtering */}
+                    <div className="hidden" aria-hidden="true">
+                        <label htmlFor="website">Website</label>
+                        <input
+                            type="text"
+                            id="website"
+                            name="website"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            value={formData.website}
+                            onChange={handleChange}
+                        />
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                             <label htmlFor="name" className="text-sm font-medium text-foreground/80">Name</label>
@@ -105,6 +187,9 @@ const Contact = () => {
                                 type="text"
                                 id="name"
                                 name="name"
+                                value={formData.name}
+                                onChange={handleChange}
+                                disabled={isSubmitting}
                                 className="bg-transparent border-border/60 hover:border-border focus:border-border shadow-none rounded-md transition-colors"
                                 required
                             />
@@ -115,6 +200,9 @@ const Contact = () => {
                                 type="email"
                                 id="email"
                                 name="email"
+                                value={formData.email}
+                                onChange={handleChange}
+                                disabled={isSubmitting}
                                 className="bg-transparent border-border/60 hover:border-border focus:border-border shadow-none rounded-md transition-colors"
                                 required
                             />
@@ -125,12 +213,45 @@ const Contact = () => {
                         <Textarea
                             id="message"
                             name="message"
+                            value={formData.message}
+                            onChange={handleChange}
+                            disabled={isSubmitting}
                             className="bg-transparent border-border/60 hover:border-border focus:border-border shadow-none rounded-md transition-colors resize-y min-h-[120px]"
                             required
-                        ></Textarea>
+                        />
                     </div>
-                    <Button type="submit" className="w-full md:w-auto gap-2 shadow-none font-medium">
-                        <Send className="w-4 h-4" /> Send Message
+                    {status === "success" && (
+                        <div
+                            role="status"
+                            className="flex items-center gap-2 rounded-md border border-green-500/40 bg-green-500/10 px-3.5 py-2.5 text-sm text-green-700 dark:text-green-400"
+                        >
+                            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                            <span>{feedback}</span>
+                        </div>
+                    )}
+                    {status === "error" && (
+                        <div
+                            role="alert"
+                            className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+                        >
+                            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                            <span>{feedback}</span>
+                        </div>
+                    )}
+                    <Button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full md:w-auto gap-2 shadow-none font-medium"
+                    >
+                        {isSubmitting ? (
+                            <>
+                                <Loader2 className="w-4 h-4 animate-spin" /> Sending...
+                            </>
+                        ) : (
+                            <>
+                                <Send className="w-4 h-4" /> Send Message
+                            </>
+                        )}
                     </Button>
                 </form>
             </div>
