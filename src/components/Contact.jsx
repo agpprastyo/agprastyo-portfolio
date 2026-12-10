@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -22,11 +22,85 @@ const INITIAL_FORM = {
     website: "",
 };
 
+const TURNSTILE_SITE_KEY =
+    import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAGowKuZ0Rlc8hA3A";
+
 const Contact = () => {
     const [copied, setCopied] = useState(false);
     const [formData, setFormData] = useState(INITIAL_FORM);
     const [status, setStatus] = useState("idle");
     const [feedback, setFeedback] = useState("");
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const turnstileRef = useRef(null);
+    const widgetIdRef = useRef(null);
+
+    const resetTurnstile = () => {
+        setTurnstileToken("");
+        if (widgetIdRef.current !== null && window.turnstile?.reset) {
+            window.turnstile.reset(widgetIdRef.current);
+        }
+    };
+
+    useEffect(() => {
+        let isMounted = true;
+        let intervalId = null;
+
+        const renderWidget = () => {
+            if (!isMounted || !turnstileRef.current || !window.turnstile?.render) {
+                return false;
+            }
+            if (widgetIdRef.current !== null) {
+                return true;
+            }
+
+            widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
+                sitekey: TURNSTILE_SITE_KEY,
+                action: "turnstile-spin-v1",
+                theme: "auto",
+                callback: (token) => {
+                    if (!isMounted) return;
+                    setTurnstileToken(token);
+                    setStatus((prev) => {
+                        if (prev === "error") {
+                            setFeedback("");
+                            return "idle";
+                        }
+                        return prev;
+                    });
+                },
+                "expired-callback": () => {
+                    if (!isMounted) return;
+                    setTurnstileToken("");
+                },
+                "error-callback": () => {
+                    if (!isMounted) return;
+                    setTurnstileToken("");
+                },
+            });
+
+            return true;
+        };
+
+        if (!renderWidget()) {
+            intervalId = window.setInterval(() => {
+                if (renderWidget() && intervalId !== null) {
+                    window.clearInterval(intervalId);
+                    intervalId = null;
+                }
+            }, 100);
+        }
+
+        return () => {
+            isMounted = false;
+            if (intervalId !== null) {
+                window.clearInterval(intervalId);
+            }
+            if (widgetIdRef.current !== null && window.turnstile?.remove) {
+                window.turnstile.remove(widgetIdRef.current);
+                widgetIdRef.current = null;
+            }
+        };
+    }, []);
 
     const handleCopy = () => {
         navigator.clipboard.writeText("me@agprastyo.com");
@@ -57,6 +131,12 @@ const Contact = () => {
             return;
         }
 
+        if (!turnstileToken) {
+            setStatus("error");
+            setFeedback("Please complete the verification check before sending.");
+            return;
+        }
+
         setStatus("submitting");
         setFeedback("");
 
@@ -71,6 +151,7 @@ const Contact = () => {
                     email,
                     message,
                     website: formData.website,
+                    turnstileToken,
                 }),
             });
 
@@ -88,6 +169,8 @@ const Contact = () => {
         } catch {
             setStatus("error");
             setFeedback("Network error. Please check your connection and try again.");
+        } finally {
+            resetTurnstile();
         }
     };
 
@@ -238,9 +321,14 @@ const Contact = () => {
                             <span>{feedback}</span>
                         </div>
                     )}
+                    <div
+                        ref={turnstileRef}
+                        data-action="turnstile-spin-v1"
+                        className="min-h-[65px]"
+                    />
                     <Button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !turnstileToken}
                         className="w-full md:w-auto gap-2 shadow-none font-medium"
                     >
                         {isSubmitting ? (

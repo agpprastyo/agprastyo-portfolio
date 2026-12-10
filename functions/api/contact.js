@@ -1,4 +1,5 @@
 const RESEND_API_URL = "https://api.resend.com/emails";
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 200;
 const MAX_EMAIL_LENGTH = 254;
@@ -64,6 +65,55 @@ export async function onRequestPost(context) {
     return jsonResponse(
       { ok: false, error: `Message must be ${MAX_MESSAGE_LENGTH} characters or fewer.` },
       400
+    );
+  }
+
+  const rawToken =
+    typeof body.turnstileToken === "string"
+      ? body.turnstileToken
+      : typeof body["cf-turnstile-response"] === "string"
+        ? body["cf-turnstile-response"]
+        : "";
+  const turnstileToken = rawToken.trim();
+  if (!turnstileToken) {
+    return jsonResponse({ ok: false, error: "Verification check is required." }, 400);
+  }
+
+  const turnstileSecret = env?.TURNSTILE_SECRET_KEY;
+  if (!turnstileSecret) {
+    return jsonResponse({ ok: false, error: "Verification service is not configured." }, 500);
+  }
+
+  const verifyPayload = {
+    secret: turnstileSecret,
+    response: turnstileToken,
+  };
+  const remoteIp = request.headers.get("CF-Connecting-IP");
+  if (remoteIp) {
+    verifyPayload.remoteip = remoteIp;
+  }
+
+  let verifyResponse;
+  try {
+    verifyResponse = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(verifyPayload),
+    });
+  } catch {
+    return jsonResponse(
+      { ok: false, error: "Verification failed. Please try again later." },
+      502
+    );
+  }
+
+  const verifyData = await verifyResponse.json().catch(() => null);
+  if (!verifyResponse.ok || !verifyData || verifyData.success !== true) {
+    return jsonResponse(
+      { ok: false, error: "Verification failed. Please try again." },
+      403
     );
   }
 
