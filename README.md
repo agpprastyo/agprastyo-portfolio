@@ -48,7 +48,7 @@ npm run check
 
 ## Resume Hosting
 
-The resume PDF is hosted externally on Cloudflare R2 at `https://assets.agprastyo.com/resume.pdf` rather than committed to the repository.
+The resume PDF is hosted externally on Cloudflare R2 at `https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf` rather than committed to the repository.
 
 ## Contact Form (Cloudflare Pages Function)
 
