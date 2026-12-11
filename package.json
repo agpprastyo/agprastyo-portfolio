@@ -1,12 +1,9 @@
 {
-  "name": "vite-demo",
-  "private": true,
+  "name": "agprastyo-portfolio",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist",
     "build": "vite build",
     "check": "eslint src --ext jsx --report-unused-disable-directives --max-warnings 0",
     "test": "node --test",
@@ -40,7 +37,6 @@
     "eslint-plugin-react": "^7.34.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.6",
-    "gh-pages": "^6.2.0",
     "postcss": "^8.4.35",
     "postcss-import": "^16.1.1",
     "postcss-nesting": "^13.0.2",

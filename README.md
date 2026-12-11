@@ -19,7 +19,7 @@ To run this project locally:
 npm install
 ```
 
-> Make sure you are running Node.js 22 with `nvm`. Run `nvm use` to set the Node.js 22 in this project.
+> Make sure you are running Node.js 22 or newer.
 
 ## Development
 
@@ -38,6 +38,17 @@ npm run build
 ```bash
 npm run preview
 ```
+
+## Testing & Linting
+
+```bash
+npm test
+npm run check
+```
+
+## Resume Hosting
+
+The resume PDF is hosted externally on Cloudflare R2 at `https://assets.agprastyo.com/resume.pdf` rather than committed to the repository.
 
 ## Contact Form (Cloudflare Pages Function)
 

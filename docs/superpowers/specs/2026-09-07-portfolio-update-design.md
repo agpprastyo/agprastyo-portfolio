@@ -57,5 +57,5 @@ Update the personal portfolio to reflect recent engineering milestones and domai
 
 ## 3. Verification Plan
 1. Validate syntax and React build: `npm run check` and `npm run build`.
-2. Verify all instances of old email (`prasetyo.agpr@gmail.com`) and old domain (`agprastyo.me`) are updated appropriately.
+2. Verify all instances of old email (`me@agprastyo.com`) and old domain (`agprastyo.me`) are updated appropriately.
 3. Test layout and responsiveness.

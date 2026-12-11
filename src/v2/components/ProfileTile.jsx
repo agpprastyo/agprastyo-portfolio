@@ -82,9 +82,9 @@ export const ProfileTile = () => {
                     </div>
 
                     <a 
-                        href="/resume.pdf" 
+                        href="https://assets.agprastyo.com/resume.pdf" 
                         target="_blank" 
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#a3e635] text-black font-black text-xs border border-black shadow-[2px_2px_0px_0px_#ffffff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all uppercase"
                     >
                         <span>RESUME.PDF</span>

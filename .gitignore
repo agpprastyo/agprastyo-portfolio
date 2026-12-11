@@ -26,3 +26,12 @@ dist-ssr
 # CV draft & archive
 cv_me
 cv_me*.zip
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Package manager lockfiles
+bun.lock

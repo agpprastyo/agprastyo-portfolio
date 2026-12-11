@@ -13,7 +13,7 @@ const categoryIcons = {
 };
 
 const About = () => {
-    const googleDocExportUrl = "/resume.pdf";
+    const resumeUrl = "https://assets.agprastyo.com/resume.pdf";
 
     const aboutData = {
         summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js / TypeScript** microservices. Previously delivered production features across distributed services at Dealls, owning the full lifecycle from API design and PostgreSQL/MongoDB optimization to Redis caching, automated testing (Testcontainers, mockgen), and Helm/ArgoCD deployment. Experienced in building resilient RESTful APIs, WebSockets, and tiered rate limiting, with **Claude Code** integrated into daily agentic development workflows.",
@@ -136,7 +136,7 @@ const About = () => {
         <div className="space-y-6">
             <div className="flex justify-between items-center group mb-4">
                 <h2 className="text-3xl font-bold text-foreground">About Me</h2>
-                <a href={googleDocExportUrl} download target="_blank" rel="noreferrer" className="transition-opacity">
+                <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="transition-opacity">
                     <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 border border-border/40">
                         <Download className="w-4 h-4" /> Download Resume
                     </Button>
