@@ -1,0 +1,65 @@
+{
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "Agung Prasetyo",
+    "identifier": "agprastyo.com"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:agprastyo.com:web:portfolio",
+      "displayName": "Agung Prasetyo — Backend Engineer Portfolio",
+      "type": "text/html",
+      "url": "https://agprastyo.com/",
+      "description": "Personal portfolio of Agung Prasetyo, a Backend Engineer specializing in Go and Node.js microservices, PostgreSQL with sqlc, Redis, and Kubernetes GitOps.",
+      "representativeQueries": [
+        "Who is Agung Prasetyo and what is his engineering background?",
+        "What backend projects has Agung Prasetyo built?",
+        "Is Agung Prasetyo currently open to work?"
+      ]
+    },
+    {
+      "identifier": "urn:air:agprastyo.com:doc:resume",
+      "displayName": "Agung Prasetyo — Backend Engineer Resume (PDF)",
+      "type": "application/pdf",
+      "url": "https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf",
+      "description": "Downloadable PDF resume detailing Agung Prasetyo's backend engineering experience, technical stack, and achievements.",
+      "representativeQueries": [
+        "Download Agung Prasetyo's resume or CV",
+        "Get Agung Prasetyo's work history and skills in PDF format"
+      ]
+    },
+    {
+      "identifier": "urn:air:agprastyo.com:doc:llms-txt",
+      "displayName": "Agung Prasetyo — LLMs.txt Site Guide",
+      "type": "text/markdown",
+      "url": "https://agprastyo.com/llms.txt",
+      "description": "Structured Markdown summary of Agung Prasetyo's portfolio, technical focus, and key links for LLMs and AI agents.",
+      "representativeQueries": [
+        "Summarize Agung Prasetyo's portfolio for an LLM",
+        "Find links to Agung Prasetyo's GitHub, LinkedIn, and resume"
+      ]
+    },
+    {
+      "identifier": "urn:air:agprastyo.com:api:ping",
+      "displayName": "Portfolio Status Ping API",
+      "type": "application/json",
+      "url": "https://agprastyo.com/api/ping",
+      "description": "Lightweight JSON endpoint returning service health status, engineer role, and current technical focus areas.",
+      "representativeQueries": [
+        "Check if agprastyo.com API is online",
+        "Fetch structured JSON metadata about Agung Prasetyo's focus"
+      ]
+    },
+    {
+      "identifier": "urn:air:agprastyo.com:api:contact",
+      "displayName": "Portfolio Contact Submission API",
+      "type": "application/json",
+      "url": "https://agprastyo.com/api/contact",
+      "description": "POST JSON endpoint for sending direct contact inquiries to Agung Prasetyo, protected by Cloudflare Turnstile.",
+      "representativeQueries": [
+        "How can I send a message to Agung Prasetyo?",
+        "Submit a contact inquiry to Agung Prasetyo"
+      ]
+    }
+  ]
+}

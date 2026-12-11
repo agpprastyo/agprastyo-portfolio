@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Agentmap: /.well-known/ard.json

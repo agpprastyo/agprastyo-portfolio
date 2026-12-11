@@ -1,0 +1,22 @@
+# Agung Prasetyo — Backend Engineer
+
+> Backend Engineer based in Sleman, Yogyakarta specializing in Go and Node.js microservices, high-concurrency PostgreSQL data systems (sqlc & Redis), and automated GitOps CI/CD delivery on Kubernetes. Currently open to work.
+
+## Core Links
+
+- [Portfolio](https://agprastyo.com/): Main portfolio, engineering background, selected projects, and contact form.
+- [Resume (PDF)](https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf): Full curriculum vitae and work experience.
+- [GitHub](https://github.com/agpprastyo): Open-source repositories and backend engineering projects.
+- [LinkedIn](https://linkedin.com/in/agprastyo): Professional profile and career history.
+
+## Technical Focus
+
+- **Languages & Runtimes**: Go, Node.js, TypeScript, SQL
+- **Data & Caching**: PostgreSQL, sqlc, Redis
+- **Infrastructure & Delivery**: Kubernetes, Docker, GitOps CI/CD, Cloudflare Workers & Pages
+
+## Interactive & Machine-Readable Endpoints
+
+- [Health & Status Ping](/api/ping): JSON endpoint returning service status, engineer metadata, and current focus areas.
+- [Contact Section](https://agprastyo.com/#contact): Direct contact form backed by Cloudflare Turnstile and Resend.
+- [ARD Manifest](/.well-known/ard.json): Agentic Resource Discovery (ARD) catalog for automated agents.

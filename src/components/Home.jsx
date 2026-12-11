@@ -1,7 +1,6 @@
-import { Suspense, lazy, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import profilePhoto from "../assets/profile.webp";
 import { Github, Linkedin, Mail, MapPin, Briefcase, Terminal, Copy, Check, Sparkles } from "lucide-react";
-import { LazyMotion, domAnimation, m } from "framer-motion";
 
 const About = lazy(() => import("./About"));
 const Projects = lazy(() => import("./Projects"));
@@ -11,9 +10,40 @@ const SectionFallback = () => (
     <div className="min-h-[200px] rounded-lg bg-secondary/20 animate-pulse" aria-hidden="true" />
 );
 
-const sectionVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+const RevealSection = ({ id, children }) => {
+    const ref = useRef(null);
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setVisible(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setVisible(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: "-80px" }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <section
+            id={id}
+            ref={ref}
+            className={`transition-all duration-500 ease-out ${
+                visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+        >
+            {children}
+        </section>
+    );
 };
 
 const Home = () => {
@@ -27,7 +57,6 @@ const Home = () => {
     };
 
     return (
-        <LazyMotion features={domAnimation} strict>
         <div className="flex flex-col w-full">
             {/* Notion Cover Header */}
             <div className="w-full h-36 md:h-48 relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none">
@@ -57,12 +86,7 @@ const Home = () => {
             <div className="max-w-3xl w-full mx-auto px-6 md:px-12 pb-24 relative -mt-14 md:-mt-16">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
-                <m.div
-                    className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-8 gap-6"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                >
+                <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-8 gap-6">
                     <div className="flex-1">
                         {/* Breadcrumbs */}
                         <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-3">
@@ -122,15 +146,10 @@ const Home = () => {
                             className="w-full h-full object-cover"
                         />
                     </div>
-                </m.div>
+                </div>
 
                 {/* Notion-style Properties Block */}
-                <m.div
-                    className="mb-8 border-t border-b border-border/50 py-3"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.5, delay: 0.15 }}
-                >
+                <div className="mb-8 border-t border-b border-border/50 py-3">
                     <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-8 text-[13px]">
                         <div className="flex items-center gap-2 text-muted-foreground">
                             <MapPin className="w-3.5 h-3.5 text-muted-foreground/70" />
@@ -146,15 +165,10 @@ const Home = () => {
                             </span>
                         </div>
                     </div>
-                </m.div>
+                </div>
 
                 {/* Notion Callout Box: Current Focus */}
-                <m.div
-                    className="mb-8 p-4 rounded-lg bg-secondary/40 border border-border/60 flex items-start gap-3.5 shadow-sm"
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                >
+                <div className="mb-8 p-4 rounded-lg bg-secondary/40 border border-border/60 flex items-start gap-3.5 shadow-sm">
                     <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5">
                         <Sparkles className="w-4 h-4" />
                     </div>
@@ -164,15 +178,10 @@ const Home = () => {
                             Designing resilient microservice architectures, high-concurrency database queries with sqlc & Redis, and automated GitOps CI/CD delivery on Kubernetes.
                         </span>
                     </div>
-                </m.div>
+                </div>
 
                 {/* Interactive Backend Ping Snippet */}
-                <m.div
-                    className="mb-14 rounded-lg border border-border/60 bg-secondary/30 overflow-hidden"
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.3 }}
-                >
+                <div className="mb-14 rounded-lg border border-border/60 bg-secondary/30 overflow-hidden">
                     <div className="flex items-center justify-between px-3.5 py-2 border-b border-border/40 bg-secondary/50 text-xs text-muted-foreground font-mono">
                         <div className="flex items-center gap-2">
                             <Terminal className="w-3.5 h-3.5 text-primary/70" />
@@ -200,34 +209,33 @@ const Home = () => {
                         <span className="text-foreground/90 select-all">$ {curlCommand}</span>
                         <span className="text-[11px] text-muted-foreground/60 select-none pl-4">HTTP 200 OK • 12ms</span>
                     </div>
-                </m.div>
+                </div>
 
                 {/* Page Sections */}
                 <div className="space-y-16">
-                    <m.section id="about" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <RevealSection id="about">
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 01 About"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <About />
                         </Suspense>
-                    </m.section>
+                    </RevealSection>
 
-                    <m.section id="projects" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <RevealSection id="projects">
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 02 Projects"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <Projects />
                         </Suspense>
-                    </m.section>
+                    </RevealSection>
 
-                    <m.section id="contact" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <RevealSection id="contact">
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 03 Contact"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <Contact />
                         </Suspense>
-                    </m.section>
+                    </RevealSection>
                 </div>
             </div>
         </div>
-        </LazyMotion>
     );
 };
 
