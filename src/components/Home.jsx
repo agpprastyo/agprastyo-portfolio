@@ -110,6 +110,8 @@ const Home = () => {
                         <img
                             src={profilePhoto}
                             alt="Agung Prasetyo"
+                            width={128}
+                            height={128}
                             className="w-full h-full object-cover"
                         />
                     </div>
