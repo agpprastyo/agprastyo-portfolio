@@ -22,6 +22,8 @@ export const ProfileTile = () => {
                             <img 
                                 src={profilePhoto} 
                                 alt="Agung Prasetyo" 
+                                width={64}
+                                height={64}
                                 className="w-full h-full object-cover filter contrast-110"
                             />
                         </div>

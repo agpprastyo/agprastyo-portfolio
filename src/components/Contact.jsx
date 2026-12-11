@@ -24,6 +24,8 @@ const INITIAL_FORM = {
 
 const TURNSTILE_SITE_KEY =
     import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAGowKuZ0Rlc8hA3A";
+const TURNSTILE_SCRIPT_SRC =
+    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 const Contact = () => {
     const [copied, setCopied] = useState(false);
@@ -31,8 +33,14 @@ const Contact = () => {
     const [status, setStatus] = useState("idle");
     const [feedback, setFeedback] = useState("");
     const [turnstileToken, setTurnstileToken] = useState("");
+    const [shouldLoadTurnstile, setShouldLoadTurnstile] = useState(false);
+    const containerRef = useRef(null);
     const turnstileRef = useRef(null);
     const widgetIdRef = useRef(null);
+
+    const triggerTurnstileLoad = () => {
+        setShouldLoadTurnstile(true);
+    };
 
     const resetTurnstile = () => {
         setTurnstileToken("");
@@ -42,6 +50,38 @@ const Contact = () => {
     };
 
     useEffect(() => {
+        if (shouldLoadTurnstile) return;
+
+        if (window.turnstile?.render) {
+            setShouldLoadTurnstile(true);
+            return;
+        }
+
+        const target = document.getElementById("contact") || containerRef.current;
+        if (!target || typeof IntersectionObserver !== "function") {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setShouldLoadTurnstile(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: "300px" }
+        );
+
+        observer.observe(target);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [shouldLoadTurnstile]);
+
+    useEffect(() => {
+        if (!shouldLoadTurnstile) return;
+
         let isMounted = true;
         let intervalId = null;
 
@@ -81,7 +121,27 @@ const Contact = () => {
             return true;
         };
 
+        let script = document.querySelector(
+            'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+        );
+
+        const handleScriptLoad = () => {
+            if (renderWidget() && intervalId !== null) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+            }
+        };
+
         if (!renderWidget()) {
+            if (!script) {
+                script = document.createElement("script");
+                script.src = TURNSTILE_SCRIPT_SRC;
+                script.async = true;
+                script.defer = true;
+                document.head.appendChild(script);
+            }
+            script.addEventListener("load", handleScriptLoad);
+
             intervalId = window.setInterval(() => {
                 if (renderWidget() && intervalId !== null) {
                     window.clearInterval(intervalId);
@@ -92,6 +152,9 @@ const Contact = () => {
 
         return () => {
             isMounted = false;
+            if (script) {
+                script.removeEventListener("load", handleScriptLoad);
+            }
             if (intervalId !== null) {
                 window.clearInterval(intervalId);
             }
@@ -100,7 +163,7 @@ const Contact = () => {
                 widgetIdRef.current = null;
             }
         };
-    }, []);
+    }, [shouldLoadTurnstile]);
 
     const handleCopy = () => {
         navigator.clipboard.writeText("me@agprastyo.com");
@@ -177,7 +240,7 @@ const Contact = () => {
     const isSubmitting = status === "submitting";
 
     return (
-        <div className="space-y-6 pt-6 max-w-2xl">
+        <div ref={containerRef} className="space-y-6 pt-6 max-w-2xl">
             <h2 className="text-3xl font-bold text-foreground mb-4">Contact</h2>
 
             <div className="space-y-4">
@@ -249,7 +312,12 @@ const Contact = () => {
                 </div>
 
                 {/* Contact Form */}
-                <form className="space-y-4 pt-4" onSubmit={handleSubmit}>
+                <form
+                    className="space-y-4 pt-4"
+                    onSubmit={handleSubmit}
+                    onFocusCapture={triggerTurnstileLoad}
+                    onPointerDownCapture={triggerTurnstileLoad}
+                >
                     {/* Honeypot field for basic bot filtering */}
                     <div className="hidden" aria-hidden="true">
                         <label htmlFor="website">Website</label>
