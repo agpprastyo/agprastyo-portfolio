@@ -24,6 +24,7 @@ export const ProfileTile = () => {
                                 alt="Agung Prasetyo" 
                                 width={64}
                                 height={64}
+                                fetchPriority="high"
                                 className="w-full h-full object-cover filter contrast-110"
                             />
                         </div>

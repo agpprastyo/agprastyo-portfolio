@@ -1,10 +1,15 @@
-import { useState } from "react";
-import About from "./About";
-import Projects from "./Projects";
-import Contact from "./Contact";
+import { Suspense, lazy, useState } from "react";
 import profilePhoto from "../assets/profile.webp";
 import { Github, Linkedin, Mail, MapPin, Briefcase, Terminal, Copy, Check, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
+
+const About = lazy(() => import("./About"));
+const Projects = lazy(() => import("./Projects"));
+const Contact = lazy(() => import("./Contact"));
+
+const SectionFallback = () => (
+    <div className="min-h-[200px] rounded-lg bg-secondary/20 animate-pulse" aria-hidden="true" />
+);
 
 const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -22,6 +27,7 @@ const Home = () => {
     };
 
     return (
+        <LazyMotion features={domAnimation} strict>
         <div className="flex flex-col w-full">
             {/* Notion Cover Header */}
             <div className="w-full h-36 md:h-48 relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none">
@@ -51,7 +57,7 @@ const Home = () => {
             <div className="max-w-3xl w-full mx-auto px-6 md:px-12 pb-24 relative -mt-14 md:-mt-16">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
-                <motion.div
+                <m.div
                     className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-8 gap-6"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -112,13 +118,14 @@ const Home = () => {
                             alt="Agung Prasetyo"
                             width={128}
                             height={128}
+                            fetchPriority="high"
                             className="w-full h-full object-cover"
                         />
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Notion-style Properties Block */}
-                <motion.div
+                <m.div
                     className="mb-8 border-t border-b border-border/50 py-3"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -139,10 +146,10 @@ const Home = () => {
                             </span>
                         </div>
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Notion Callout Box: Current Focus */}
-                <motion.div
+                <m.div
                     className="mb-8 p-4 rounded-lg bg-secondary/40 border border-border/60 flex items-start gap-3.5 shadow-sm"
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -157,10 +164,10 @@ const Home = () => {
                             Designing resilient microservice architectures, high-concurrency database queries with sqlc & Redis, and automated GitOps CI/CD delivery on Kubernetes.
                         </span>
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Interactive Backend Ping Snippet */}
-                <motion.div
+                <m.div
                     className="mb-14 rounded-lg border border-border/60 bg-secondary/30 overflow-hidden"
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -193,27 +200,34 @@ const Home = () => {
                         <span className="text-foreground/90 select-all">$ {curlCommand}</span>
                         <span className="text-[11px] text-muted-foreground/60 select-none pl-4">HTTP 200 OK • 12ms</span>
                     </div>
-                </motion.div>
+                </m.div>
 
                 {/* Page Sections */}
                 <div className="space-y-16">
-                    <motion.section id="about" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <m.section id="about" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 01 About"}</div>
-                        <About />
-                    </motion.section>
+                        <Suspense fallback={<SectionFallback />}>
+                            <About />
+                        </Suspense>
+                    </m.section>
 
-                    <motion.section id="projects" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <m.section id="projects" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 02 Projects"}</div>
-                        <Projects />
-                    </motion.section>
+                        <Suspense fallback={<SectionFallback />}>
+                            <Projects />
+                        </Suspense>
+                    </m.section>
 
-                    <motion.section id="contact" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
+                    <m.section id="contact" variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }}>
                         <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 03 Contact"}</div>
-                        <Contact />
-                    </motion.section>
+                        <Suspense fallback={<SectionFallback />}>
+                            <Contact />
+                        </Suspense>
+                    </m.section>
                 </div>
             </div>
         </div>
+        </LazyMotion>
     );
 };
 
