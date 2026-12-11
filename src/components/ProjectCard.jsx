@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { Suspense, lazy, useState, useEffect } from "react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { ExternalLink, Github, FileCode, Store, Layers, X, ArrowRight } from "lucide-react";
-import MermaidDiagram from "./MermaidDiagram";
+
+const MermaidDiagram = lazy(() => import("./MermaidDiagram"));
 
 const ProjectCard = ({ project }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -230,7 +231,9 @@ const ProjectCard = ({ project }) => {
                                             <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-sans font-semibold mb-3">
                                                 System Architecture Diagram
                                             </div>
-                                            <MermaidDiagram chart={project.architecture.mermaid} />
+                                            <Suspense fallback={<div className="h-32 flex items-center justify-center text-xs text-muted-foreground font-mono">Loading architecture diagram...</div>}>
+                                                <MermaidDiagram chart={project.architecture.mermaid} />
+                                            </Suspense>
                                         </div>
                                     )}
 

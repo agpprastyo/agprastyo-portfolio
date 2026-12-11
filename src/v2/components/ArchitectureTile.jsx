@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { BentoCard } from "./BentoCard";
-import MermaidDiagram from "../../components/MermaidDiagram";
+
+const MermaidDiagram = lazy(() => import("../../components/MermaidDiagram"));
 
 const charts = {
     pos: {
@@ -79,7 +80,9 @@ export const ArchitectureTile = () => {
                     <span className="text-zinc-600">{"// MERMAID SVG"}</span>
                 </div>
                 <div className="flex-1 flex items-center justify-center overflow-hidden min-h-0 bg-black/60 border border-zinc-800 p-2 shadow-inner">
-                    <MermaidDiagram chart={charts[selected].chart} />
+                    <Suspense fallback={<div className="text-xs text-zinc-500 font-mono">Loading diagram...</div>}>
+                        <MermaidDiagram chart={charts[selected].chart} />
+                    </Suspense>
                 </div>
             </div>
         </BentoCard>
