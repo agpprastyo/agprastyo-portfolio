@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Notion-style subtle rounded page/callout container -->
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="#ffffff" stroke="#e3e2e0" stroke-width="1.5"/>
+  <rect x="2" y="2" width="28" height="7" rx="7" fill="#f7f6f3"/>
+  <!-- Elegant minimalist "A" glyph with Notion brand aesthetics -->
+  <path d="M11 23L16 9L21 23M12.6 18.5H19.4" stroke="#37352f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
