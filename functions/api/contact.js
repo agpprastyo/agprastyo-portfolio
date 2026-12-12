@@ -1,5 +1,7 @@
 const RESEND_API_URL = "https://api.resend.com/emails";
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const EXPECTED_TURNSTILE_ACTION = "turnstile-spin-v1";
+const MAX_TURNSTILE_TOKEN_LENGTH = 2048;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 200;
 const MAX_EMAIL_LENGTH = 254;
@@ -75,22 +77,28 @@ export async function onRequestPost(context) {
         ? body["cf-turnstile-response"]
         : "";
   const turnstileToken = rawToken.trim();
-  if (!turnstileToken) {
+  if (!turnstileToken || turnstileToken.length > MAX_TURNSTILE_TOKEN_LENGTH) {
     return jsonResponse({ ok: false, error: "Verification check is required." }, 400);
   }
 
   const turnstileSecret = env?.TURNSTILE_SECRET_KEY;
-  if (!turnstileSecret) {
+  const expectedHostnames = new Set(
+    (typeof env?.TURNSTILE_HOSTNAMES === "string" ? env.TURNSTILE_HOSTNAMES : "")
+      .split(",")
+      .map((hostname) => hostname.trim())
+      .filter(Boolean)
+  );
+  if (!turnstileSecret || expectedHostnames.size === 0) {
     return jsonResponse({ ok: false, error: "Verification service is not configured." }, 500);
   }
 
-  const verifyPayload = {
+  const verifyParams = new URLSearchParams({
     secret: turnstileSecret,
     response: turnstileToken,
-  };
+  });
   const remoteIp = request.headers.get("CF-Connecting-IP");
   if (remoteIp) {
-    verifyPayload.remoteip = remoteIp;
+    verifyParams.set("remoteip", remoteIp);
   }
 
   let verifyResponse;
@@ -98,9 +106,10 @@ export async function onRequestPost(context) {
     verifyResponse = await fetch(TURNSTILE_VERIFY_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: JSON.stringify(verifyPayload),
+      signal: AbortSignal.timeout(10_000),
+      body: verifyParams,
     });
   } catch {
     return jsonResponse(
@@ -110,7 +119,13 @@ export async function onRequestPost(context) {
   }
 
   const verifyData = await verifyResponse.json().catch(() => null);
-  if (!verifyResponse.ok || !verifyData || verifyData.success !== true) {
+  if (
+    !verifyResponse.ok ||
+    !verifyData ||
+    verifyData.success !== true ||
+    verifyData.action !== EXPECTED_TURNSTILE_ACTION ||
+    !expectedHostnames.has(verifyData.hostname)
+  ) {
     return jsonResponse(
       { ok: false, error: "Verification failed. Please try again." },
       403
