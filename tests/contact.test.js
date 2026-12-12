@@ -29,6 +29,7 @@ const VALID_PAYLOAD = {
 const VALID_ENV = {
   RESEND_API_KEY: "re_test_key",
   TURNSTILE_SECRET_KEY: "ts_test_secret",
+  TURNSTILE_HOSTNAMES: "agprastyo.com",
 };
 
 describe("POST /api/contact", () => {
@@ -124,10 +125,39 @@ describe("POST /api/contact", () => {
     assert.match(data.error, /verification/i);
   });
 
+  it("returns 400 when turnstileToken exceeds 2048 characters", async () => {
+    const res = await onRequestPost({
+      request: createRequest({
+        name: "Agung",
+        email: "visitor@example.com",
+        message: "Hello!",
+        turnstileToken: "a".repeat(2049),
+      }),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 400);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+    assert.match(data.error, /verification/i);
+  });
+
   it("returns 500 when TURNSTILE_SECRET_KEY is not configured", async () => {
     const res = await onRequestPost({
       request: createRequest(VALID_PAYLOAD),
-      env: { RESEND_API_KEY: "re_test_key" },
+      env: { RESEND_API_KEY: "re_test_key", TURNSTILE_HOSTNAMES: "agprastyo.com" },
+    });
+
+    assert.equal(res.status, 500);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+    assert.match(data.error, /not configured/i);
+  });
+
+  it("returns 500 when TURNSTILE_HOSTNAMES is not configured", async () => {
+    const res = await onRequestPost({
+      request: createRequest(VALID_PAYLOAD),
+      env: { RESEND_API_KEY: "re_test_key", TURNSTILE_SECRET_KEY: "ts_test_secret" },
     });
 
     assert.equal(res.status, 500);
@@ -165,18 +195,51 @@ describe("POST /api/contact", () => {
     assert.match(data.error, /verification failed/i);
   });
 
+  it("returns 403 when Turnstile action or hostname does not match", async () => {
+    for (const payload of [
+      { success: true, action: "wrong-action", hostname: "agprastyo.com" },
+      { success: true, action: "turnstile-spin-v1", hostname: "evil.example.com" },
+    ]) {
+      globalThis.fetch = async () =>
+        new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+
+      const res = await onRequestPost({
+        request: createRequest(VALID_PAYLOAD),
+        env: VALID_ENV,
+      });
+
+      assert.equal(res.status, 403);
+      const data = await res.json();
+      assert.equal(data.ok, false);
+      assert.match(data.error, /verification failed/i);
+    }
+  });
+
   it("returns 500 when RESEND_API_KEY is not configured", async () => {
     globalThis.fetch = async (url) => {
       assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          action: "turnstile-spin-v1",
+          hostname: "agprastyo.com",
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     };
 
     const res = await onRequestPost({
       request: createRequest(VALID_PAYLOAD),
-      env: { TURNSTILE_SECRET_KEY: "ts_test_secret" },
+      env: {
+        TURNSTILE_SECRET_KEY: "ts_test_secret",
+        TURNSTILE_HOSTNAMES: "agprastyo.com",
+      },
     });
 
     assert.equal(res.status, 500);
@@ -191,10 +254,17 @@ describe("POST /api/contact", () => {
     globalThis.fetch = async (url, init) => {
       calls.push({ url, init });
       if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
-        return new Response(JSON.stringify({ success: true }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "turnstile-spin-v1",
+            hostname: "agprastyo.com",
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
       }
       return new Response(JSON.stringify({ id: "email_123" }), {
         status: 200,
@@ -216,6 +286,7 @@ describe("POST /api/contact", () => {
       env: {
         RESEND_API_KEY: "re_test_secret",
         TURNSTILE_SECRET_KEY: "ts_test_secret",
+        TURNSTILE_HOSTNAMES: "agprastyo.com",
       },
     });
 
@@ -231,7 +302,11 @@ describe("POST /api/contact", () => {
       "https://challenges.cloudflare.com/turnstile/v0/siteverify"
     );
     assert.equal(verifyCall.init.method, "POST");
-    const verifyBody = JSON.parse(verifyCall.init.body);
+    assert.equal(
+      verifyCall.init.headers["Content-Type"],
+      "application/x-www-form-urlencoded"
+    );
+    const verifyBody = Object.fromEntries(new URLSearchParams(verifyCall.init.body));
     assert.deepEqual(verifyBody, {
       secret: "ts_test_secret",
       response: "cf-token-abc",
@@ -259,7 +334,14 @@ describe("POST /api/contact", () => {
     globalThis.fetch = async (url, init) => {
       calls.push({ url, init });
       if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
-        return new Response(JSON.stringify({ success: true }), { status: 200 });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "turnstile-spin-v1",
+            hostname: "agprastyo.com",
+          }),
+          { status: 200 }
+        );
       }
       return new Response(JSON.stringify({ id: "email_456" }), { status: 200 });
     };
@@ -276,14 +358,21 @@ describe("POST /api/contact", () => {
 
     assert.equal(res.status, 200);
     assert.equal(calls.length, 2);
-    const verifyBody = JSON.parse(calls[0].init.body);
-    assert.equal(verifyBody.response, "fallback-token-xyz");
+    const verifyBody = new URLSearchParams(calls[0].init.body);
+    assert.equal(verifyBody.get("response"), "fallback-token-xyz");
   });
 
   it("returns 502 when Resend API responds with an error", async () => {
     globalThis.fetch = async (url) => {
       if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
-        return new Response(JSON.stringify({ success: true }), { status: 200 });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "turnstile-spin-v1",
+            hostname: "agprastyo.com",
+          }),
+          { status: 200 }
+        );
       }
       return new Response(JSON.stringify({ message: "Unauthorized" }), { status: 401 });
     };
@@ -293,6 +382,7 @@ describe("POST /api/contact", () => {
       env: {
         RESEND_API_KEY: "re_bad_key",
         TURNSTILE_SECRET_KEY: "ts_test_secret",
+        TURNSTILE_HOSTNAMES: "agprastyo.com",
       },
     });
 
