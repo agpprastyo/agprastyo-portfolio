@@ -39,11 +39,11 @@ export const ConnectTile = () => {
                         rel="noreferrer"
                         className="w-full flex items-center justify-between px-3 py-2 bg-[#0077b5] text-white border-2 border-black font-black uppercase text-xs shadow-[3px_3px_0px_0px_#ffffff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all"
                     >
-                        <div className="flex items-center gap-2">
-                            <Linkedin className="w-4 h-4" />
-                            <span>LINKEDIN MESSAGE</span>
+                        <div className="flex min-w-0 items-center gap-2">
+                            <Linkedin className="w-4 h-4 flex-shrink-0" />
+                            <span className="truncate">LINKEDIN MESSAGE</span>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 stroke-[3]" />
+                        <ArrowUpRight className="w-4 h-4 stroke-[3] flex-shrink-0" />
                     </a>
 
                     {/* Copy Email Button */}
@@ -51,16 +51,16 @@ export const ConnectTile = () => {
                         onClick={copyEmail}
                         className="w-full flex items-center justify-between px-3 py-2 bg-black hover:bg-zinc-900 border border-zinc-700 text-zinc-200 font-bold uppercase text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-colors"
                     >
-                        <div className="flex items-center gap-2">
-                            <Mail className="w-3.5 h-3.5 text-[#facc15]" />
-                            <span className="text-[11px] font-mono">me@agprastyo.com</span>
+                        <div className="flex min-w-0 items-center gap-2">
+                            <Mail className="w-3.5 h-3.5 text-[#facc15] flex-shrink-0" />
+                            <span className="text-[11px] font-mono truncate">me@agprastyo.com</span>
                         </div>
                         {copied ? (
-                            <span className="text-[10px] text-[#a3e635] inline-flex items-center gap-1">
+                            <span className="text-[10px] text-[#a3e635] inline-flex items-center gap-1 flex-shrink-0">
                                 <Check className="w-3 h-3" /> COPIED!
                             </span>
                         ) : (
-                            <Copy className="w-3.5 h-3.5 text-zinc-500" />
+                            <Copy className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
                         )}
                     </button>
                 </div>

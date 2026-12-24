@@ -9,7 +9,7 @@ export const TerminalTile = () => {
     ]);
     const [input, setInput] = useState("");
     const [copied, setCopied] = useState(false);
-    const bottomRef = useRef(null);
+    const scrollRef = useRef(null);
 
     const commands = {
         help: "AVAILABLE COMMANDS: ping, skills, projects, contact, resume, whoami, clear",
@@ -43,7 +43,9 @@ export const TerminalTile = () => {
     };
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+        // Scroll only the terminal's own history container so the mobile page doesn't jump.
+        const el = scrollRef.current;
+        if (el) el.scrollTop = el.scrollHeight;
     }, [history]);
 
     const copyCurl = () => {
@@ -73,7 +75,7 @@ export const TerminalTile = () => {
             }
         >
             <div className="flex flex-col h-full font-mono text-xs text-zinc-300">
-                <div className="flex-1 overflow-y-auto space-y-1.5 custom-bento-scroll pr-1">
+                <div ref={scrollRef} className="flex-1 max-h-48 lg:max-h-none overflow-y-auto space-y-1.5 custom-bento-scroll pr-1">
                     {history.map((line, idx) => (
                         <div 
                             key={idx} 
@@ -88,7 +90,6 @@ export const TerminalTile = () => {
                             {line.text}
                         </div>
                     ))}
-                    <div ref={bottomRef} />
                 </div>
 
                 {/* Input prompt */}

@@ -189,7 +189,7 @@ const About = () => {
                                     {skill.name}
                                 </Badge>
                                 {/* Tooltip */}
-                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 text-[11px] font-medium text-primary-foreground bg-foreground rounded-md shadow-lg opacity-0 group-hover/tip:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden max-w-[min(16rem,calc(100vw-2rem))] whitespace-normal text-center px-2.5 py-1.5 text-[11px] font-medium text-primary-foreground bg-foreground rounded-md shadow-lg group-hover/tip:block z-50">
                                     {skill.desc}
                                     <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground"></span>
                                 </span>

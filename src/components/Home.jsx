@@ -142,7 +142,8 @@ const Home = () => {
                             alt="Agung Prasetyo"
                             width={128}
                             height={128}
-                            fetchPriority="high"
+                            // eslint-disable-next-line react/no-unknown-property -- React 18 passes lowercase HTML attribute through without warning
+                            fetchpriority="high"
                             className="w-full h-full object-cover"
                         />
                     </div>

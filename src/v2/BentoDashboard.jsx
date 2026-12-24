@@ -21,8 +21,27 @@ const DEFAULT_LAYOUT = [
 
 const STORAGE_KEY = "v2_neo_bento_layout";
 
+const MOBILE_QUERY = "(max-width: 1023px)";
+
+const useIsMobile = () => {
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== "undefined" ? window.matchMedia(MOBILE_QUERY).matches : false
+    );
+
+    useEffect(() => {
+        const media = window.matchMedia(MOBILE_QUERY);
+        const update = () => setIsMobile(media.matches);
+        update();
+        media.addEventListener("change", update);
+        return () => media.removeEventListener("change", update);
+    }, []);
+
+    return isMobile;
+};
+
 export const BentoDashboard = () => {
     const { width: containerWidth, containerRef } = useContainerWidth({ initialWidth: 1920 });
+    const isMobile = useIsMobile();
     const [rowHeight, setRowHeight] = useState(60);
 
     const [layout, setLayout] = useState(() => {
@@ -36,6 +55,7 @@ export const BentoDashboard = () => {
 
     // Automatically calculate dynamic rowHeight so 10 rows fit EXACTLY in the viewport
     useEffect(() => {
+        if (isMobile) return;
         const updateHeight = () => {
             if (containerRef.current) {
                 const totalAvailableHeight = containerRef.current.clientHeight;
@@ -48,7 +68,7 @@ export const BentoDashboard = () => {
         updateHeight();
         window.addEventListener("resize", updateHeight);
         return () => window.removeEventListener("resize", updateHeight);
-    }, [containerRef]);
+    }, [containerRef, isMobile]);
 
     const onLayoutChange = (newLayout) => {
         setLayout(newLayout);
@@ -65,7 +85,7 @@ export const BentoDashboard = () => {
     };
 
     return (
-        <div className="w-screen h-screen overflow-hidden bg-[#0c0c0e] text-zinc-100 flex flex-col relative select-none font-sans">
+        <div className={`w-screen bg-[#0c0c0e] text-zinc-100 flex flex-col relative select-none font-sans ${isMobile ? "min-h-screen" : "h-screen overflow-hidden"}`}>
             {/* Neo-Tokyo Grid Pattern */}
             <div 
                 className="absolute inset-0 opacity-[0.04] pointer-events-none"
@@ -77,42 +97,62 @@ export const BentoDashboard = () => {
             />
 
             {/* Neo-Brutalist Top Status Bar */}
-            <header className="px-5 py-2 bg-black border-b-2 border-zinc-800 flex items-center justify-between z-20 flex-shrink-0 font-mono shadow-[0_2px_0_0_rgba(0,0,0,1)]">
-                <div className="flex items-center gap-3">
-                    <span className="w-3 h-3 bg-[#a3e635] border border-black inline-block shadow-[1px_1px_0px_0px_#ffffff]" />
-                    <span className="text-xs font-black tracking-widest text-white uppercase">
+            <header className="px-3 sm:px-5 py-2 bg-black border-b-2 border-zinc-800 flex flex-wrap items-center justify-between gap-2 z-20 flex-shrink-0 font-mono shadow-[0_2px_0_0_rgba(0,0,0,1)]">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+                    <span className="w-3 h-3 bg-[#a3e635] border border-black inline-block shadow-[1px_1px_0px_0px_#ffffff] flex-shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-black tracking-wider sm:tracking-widest text-white uppercase truncate">
                         AGPRASTYO<span className="text-[#a3e635]">://BACKEND-OS</span>
                     </span>
                     <span className="px-2 py-0.5 bg-zinc-900 text-[#a3e635] border border-zinc-700 text-[10px] font-bold uppercase hidden sm:inline-block">
-                        RESIZABLE GRID
+                        {isMobile ? "STACKED" : "RESIZABLE GRID"}
                     </span>
                 </div>
 
                 <div className="flex items-center gap-4 text-xs font-bold">
-                    <div className="hidden md:flex items-center gap-3 text-zinc-400 text-[11px]">
-                        <span className="flex items-center gap-1 text-[#a3e635]">
-                            <Move className="w-3 h-3" /> DRAG HEADER
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1 text-[#38bdf8]">
-                            <Maximize2 className="w-3 h-3" /> RESIZE CORNER
-                        </span>
-                    </div>
+                    {!isMobile && (
+                        <div className="hidden md:flex items-center gap-3 text-zinc-400 text-[11px]">
+                            <span className="flex items-center gap-1 text-[#a3e635]">
+                                <Move className="w-3 h-3" /> DRAG HEADER
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1 text-[#38bdf8]">
+                                <Maximize2 className="w-3 h-3" /> RESIZE CORNER
+                            </span>
+                        </div>
+                    )}
 
-                    <button
-                        onClick={resetLayout}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 hover:bg-white hover:text-black text-zinc-300 border border-zinc-700 text-[10px] font-mono font-bold uppercase transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
-                        title="Reset grid layout"
-                    >
-                        <RotateCcw className="w-3 h-3" />
-                        <span>RESET</span>
-                    </button>
+                    {!isMobile && (
+                        <button
+                            onClick={resetLayout}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 hover:bg-white hover:text-black text-zinc-300 border border-zinc-700 text-[10px] font-mono font-bold uppercase transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                            title="Reset grid layout"
+                        >
+                            <RotateCcw className="w-3 h-3" />
+                            <span>RESET</span>
+                        </button>
+                    )}
                 </div>
             </header>
 
-            {/* Draggable & Resizable Grid Canvas */}
-            <main ref={containerRef} className="w-full flex-1 p-2 sm:p-3 overflow-hidden relative z-10">
-                {containerWidth > 0 && (
+            {/* Draggable & Resizable Grid Canvas (desktop) / Stacked feed (mobile & tablet) */}
+            <main
+                ref={containerRef}
+                className={`w-full flex-1 relative z-10 ${
+                    isMobile
+                        ? "overflow-x-hidden overflow-y-visible p-2.5 sm:p-3 space-y-3"
+                        : "p-2 sm:p-3 overflow-hidden"
+                }`}
+            >
+                {isMobile ? (
+                    <div className="flex flex-col gap-3 min-w-0">
+                        <ProfileTile />
+                        <ProjectsTile />
+                        <ArchitectureTile />
+                        <MetricsTile />
+                        <TerminalTile />
+                        <ConnectTile />
+                    </div>
+                ) : containerWidth > 0 && (
                     <ReactGridLayout
                         className="layout w-full h-full"
                         layout={layout}
@@ -147,6 +187,8 @@ export const BentoDashboard = () => {
                         </div>
                     </ReactGridLayout>
                 )}
+                {/* Spacer keeps stacked cards clear of the fixed bottom fade on mobile */}
+                {isMobile && <div className="h-2" aria-hidden="true" />}
             </main>
         </div>
     );
