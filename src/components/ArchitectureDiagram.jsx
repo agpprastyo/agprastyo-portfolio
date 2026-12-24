@@ -77,7 +77,11 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
                             const layerAccent = LAYER_ACCENTS[layerIndex % LAYER_ACCENTS.length];
 
                             return (
-                                <div key={layer.id || layer.title} className="min-w-0">
+                                <div
+                                    key={layer.id || layer.title}
+                                    className="min-w-0 animate-flow-fade-up"
+                                    style={{ animationDelay: `${layerIndex * 100}ms` }}
+                                >
                                     <div data-architecture-layer="true" className="relative overflow-hidden rounded-lg border border-border bg-background p-3 pl-4 shadow-sm dark:bg-secondary/50 sm:p-4 sm:pl-5">
                                         <span
                                             className={`absolute inset-y-0 left-0 w-[3px] ${layerAccent.bar}`}
@@ -113,13 +117,18 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
                                     </div>
 
                                     {layerIndex < layers.length - 1 && (
-                                        <div className="flex flex-col items-center py-1.5">
+                                        <div className="relative flex flex-col items-center py-1.5">
                                             <span className="h-3 border-l border-foreground/40" aria-hidden="true" />
                                             <span data-architecture-link="true" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-medium text-foreground/80 shadow-sm">
                                                 <ArrowDown className="h-3.5 w-3.5 flex-shrink-0 text-foreground/70" aria-hidden="true" />
                                                 <span>{links[layerIndex]?.label || "next"}</span>
                                             </span>
                                             <span className="h-3 border-l border-foreground/40" aria-hidden="true" />
+                                            <span
+                                                data-architecture-flow-dot="true"
+                                                aria-hidden="true"
+                                                className={`animate-flow-dot block absolute -top-1 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full ${layerAccent.bar}`}
+                                            />
                                         </div>
                                     )}
                                 </div>
