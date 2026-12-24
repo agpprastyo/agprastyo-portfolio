@@ -299,9 +299,9 @@ const About = () => {
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
-                <h2 className="text-3xl font-bold text-foreground">About Me</h2>
+        <div className="space-y-[var(--density-stack)]">
+            <div className="flex flex-wrap justify-between items-center gap-[var(--density-space-3)] mb-[var(--density-space-4)]">
+                <h2 className="text-[length:var(--density-text-h2)] font-bold text-foreground">About Me</h2>
                 <div ref={resumeMenuRef} className="relative z-30 inline-flex items-stretch">
                     <Button
                         asChild
@@ -357,20 +357,20 @@ const About = () => {
             </div>
 
             {/* Notion-style Callout containing summary */}
-            <div className="bg-secondary/50 dark:bg-secondary/20 rounded-[4px] p-4 flex items-start gap-3 border border-border/50">
+            <div className="bg-secondary/50 dark:bg-secondary/20 rounded-[4px] p-[var(--density-card-pad)] flex items-start gap-[var(--density-space-3)] border border-border/50">
                 <div className="mt-0.5 text-lg"><Info className="w-5 h-5 text-muted-foreground" /></div>
                 <p
-                    className="text-foreground/90 leading-relaxed text-[15px]"
+                    className="text-foreground/90 leading-relaxed text-[length:var(--density-text-body)]"
                     dangerouslySetInnerHTML={{ __html: aboutData.summary.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>') }}
                 />
             </div>
 
             {/* Notion Tabs for Skills */}
-            <div className="pt-6" id="skills">
-                <h3 className="text-2xl font-semibold mb-4 text-foreground">Skills</h3>
+            <div className="pt-[var(--density-space-6)]" id="skills">
+                <h3 className="text-[length:var(--density-text-h3)] font-semibold mb-[var(--density-space-4)] text-foreground">Skills</h3>
 
                 {/* Scrollable Tabs */}
-                <div className="flex overflow-x-auto hide-scrollbar gap-1.5 mb-4 pb-2 border-b border-border/40">
+                <div className="flex overflow-x-auto hide-scrollbar gap-[var(--density-space-1-5)] mb-[var(--density-space-4)] pb-2 border-b border-border/40">
                     {aboutData.skills.map((skillGroup) => {
                         const isActive = activeSkillGroup === skillGroup.category;
                         const IconComponent = categoryIcons[skillGroup.category] || Server;
@@ -378,7 +378,7 @@ const About = () => {
                             <button
                                 key={skillGroup.category}
                                 onClick={() => setActiveSkillGroup(skillGroup.category)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[length:var(--density-text-copy)] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
                                         ? 'bg-foreground text-background font-medium shadow-sm'
                                         : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground border border-transparent'
                                     }`}
@@ -391,8 +391,8 @@ const About = () => {
                 </div>
 
                 {/* Tab Content */}
-                <div className="bg-secondary/20 rounded-md p-5 border border-border/40 min-h-[140px] shadow-sm">
-                    <div className="flex flex-wrap gap-2.5">
+                <div className="bg-secondary/20 rounded-md p-[var(--density-card-pad-lg)] border border-border/40 min-h-[var(--density-skills-min-h)] shadow-sm">
+                    <div className="flex flex-wrap gap-[var(--density-space-2-5)]">
                         {aboutData.skills.find(g => g.category === activeSkillGroup)?.items.map(skill => (
                             <SkillBadge key={skill.name} name={skill.name} desc={skill.desc} />
                         ))}
@@ -401,13 +401,13 @@ const About = () => {
             </div>
 
             {/* Experience Section */}
-            <div className="pt-6">
-                <div className="flex items-center gap-2 mb-6">
+            <div className="pt-[var(--density-space-6)]">
+                <div className="flex items-center gap-[var(--density-space-2)] mb-[var(--density-space-6)]">
                     <Briefcase className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold text-foreground">Experience</h3>
+                    <h3 className="text-[length:var(--density-text-h3-sm)] font-semibold text-foreground">Experience</h3>
                 </div>
 
-                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4 space-y-10">
+                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4 space-y-[var(--density-space-10)]">
                     {aboutData.experience.map((job, index) => {
                         const isCurrent = index === 0;
                         return (
@@ -427,7 +427,7 @@ const About = () => {
                                 {/* Role Header */}
                                 <div className="space-y-1 mb-2">
                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                        <h4 className="font-semibold text-base sm:text-lg text-foreground leading-snug">
+                                        <h4 className="font-semibold text-[length:var(--density-text-role)] sm:text-[length:var(--density-text-role-sm)] text-foreground leading-snug">
                                             {job.role}
                                         </h4>
                                         <Badge
@@ -448,7 +448,7 @@ const About = () => {
                                 </div>
 
                                 {/* Points */}
-                                <ul className="list-disc list-outside ml-4 space-y-2 text-[14px] text-foreground/85 leading-relaxed">
+                                <ul className="list-disc list-outside ml-4 space-y-[var(--density-space-2)] text-[length:var(--density-text-body-sm)] text-foreground/85 leading-relaxed">
                                     {job.points.map((point, idx) => (
                                         <li
                                             key={idx}
@@ -465,10 +465,10 @@ const About = () => {
             </div>
 
             {/* Education Section */}
-            <div className="pt-8">
-                <div className="flex items-center gap-2 mb-6">
+            <div className="pt-[var(--density-space-8)]">
+                <div className="flex items-center gap-[var(--density-space-2)] mb-[var(--density-space-6)]">
                     <GraduationCap className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold text-foreground">Education</h3>
+                    <h3 className="text-[length:var(--density-text-h3-sm)] font-semibold text-foreground">Education</h3>
                 </div>
 
                 <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4">
@@ -480,7 +480,7 @@ const About = () => {
 
                         <div className="space-y-1">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h4 className="font-semibold text-base sm:text-lg text-foreground">
+                                <h4 className="font-semibold text-[length:var(--density-text-role)] sm:text-[length:var(--density-text-role-sm)] text-foreground">
                                     {aboutData.education.degree}
                                 </h4>
                                 <Badge

@@ -14,9 +14,9 @@ const Projects = () => {
         : projects.filter(p => p.category === activeFilter);
 
     return (
-        <div className="min-w-0 space-y-6 pt-6">
+        <div className="min-w-0 space-y-[var(--density-stack)] pt-[var(--density-space-6)]">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <h2 className="text-3xl font-bold text-foreground">Projects</h2>
+                <h2 className="text-[length:var(--density-text-h2)] font-bold text-foreground">Projects</h2>
 
                 {/* View Switcher: Gallery vs Table Database (Notion Style) */}
                 <div className="flex items-center gap-1 p-0.5 rounded-lg border border-border/60 bg-secondary/40 self-start sm:self-auto text-xs font-medium">
@@ -72,7 +72,7 @@ const Projects = () => {
             {/* View Render */}
             {viewMode === 'gallery' ? (
                 /* Notion Gallery Grid View */
-                <div className="grid grid-cols-1 gap-4 min-w-0">
+                <div className="grid grid-cols-1 gap-[var(--density-grid-gap)] min-w-0">
                     {filtered.map((project) => (
                         <ProjectCard key={project.id} project={project} />
                     ))}

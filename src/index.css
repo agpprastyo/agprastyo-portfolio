@@ -24,6 +24,70 @@
         --input: 60 4% 91%;
         --ring: 45 8% 20%;
         --radius: 0.3rem;
+
+        /* Display density tokens (comfortable defaults) */
+        --density-space-1-5: 0.375rem;
+        --density-space-2: 0.5rem;
+        --density-space-2-5: 0.625rem;
+        --density-space-3: 0.75rem;
+        --density-space-3-5: 0.875rem;
+        --density-space-4: 1rem;
+        --density-space-5: 1.25rem;
+        --density-space-6: 1.5rem;
+        --density-space-8: 2rem;
+        --density-space-10: 2.5rem;
+        --density-space-12: 3rem;
+        --density-space-16: 4rem;
+        --density-section-space: 4rem;
+        --density-stack: 1.5rem;
+        --density-block-gap: 2rem;
+        --density-block-gap-lg: 3.5rem;
+        --density-subsection-space: 2rem;
+        --density-item-gap: 1.5rem;
+        --density-gap: 0.75rem;
+        --density-gap-sm: 0.5rem;
+        --density-card-pad: 1rem;
+        --density-card-pad-lg: 1.25rem;
+        --density-card-px: 1.25rem;
+        --density-card-gap: 1rem;
+        --density-card-py: 1rem;
+        --density-properties-pad: 0.875rem;
+        --density-grid-gap: 1rem;
+        --density-page-bottom: 6rem;
+        --density-home-cover: 9rem;
+        --density-home-cover-md: 12rem;
+        --density-hero-pull: 3.5rem;
+        --density-hero-pull-md: 4rem;
+        --density-avatar: 6rem;
+        --density-avatar-md: 8rem;
+        --density-modal-cover-mobile: 8rem;
+        --density-modal-cover: 11rem;
+        --density-modal-pull-mobile: -2.5rem;
+        --density-modal-pull: -3rem;
+        --density-modal-pad: 1.5rem;
+        --density-modal-px: 3rem;
+        --density-modal-pb: 3rem;
+        --density-modal-icon: 4rem;
+        --density-modal-icon-md: 5rem;
+        --density-text-h1: 2.25rem;
+        --density-text-h1-md: 3rem;
+        --density-text-h2: 1.875rem;
+        --density-text-h3: 1.5rem;
+        --density-text-h3-sm: 1.25rem;
+        --density-text-lead: 1.125rem;
+        --density-text-lead-md: 1.25rem;
+        --density-text-body: 0.9375rem;
+        --density-text-body-sm: 0.875rem;
+        --density-text-copy: 0.8125rem;
+        --density-text-meta: 0.75rem;
+        --density-text-case-lead: 1rem;
+        --density-text-case-lead-sm: 1.0625rem;
+        --density-case-space: 2.25rem;
+        --density-text-case-title: 1.25rem;
+        --density-text-project-title: 1rem;
+        --density-text-role: 1rem;
+        --density-text-role-sm: 1.125rem;
+        --density-skills-min-h: 140px;
     }
 
     .dark {
@@ -147,5 +211,81 @@
         .animate-flow-dot {
             animation: none !important;
         }
+    }
+}
+
+/* Compact density applies on desktop and tablet only (>= md) */
+@media (min-width: 768px) {
+    :root[data-density="compact"] {
+        --density-space-1-5: 0.3rem;
+        --density-space-2: 0.4rem;
+        --density-space-2-5: 0.5rem;
+        --density-space-3: 0.55rem;
+        --density-space-3-5: 0.625rem;
+        --density-space-4: 0.7rem;
+        --density-space-5: 0.9rem;
+        --density-space-6: 1.05rem;
+        --density-space-8: 1.35rem;
+        --density-space-10: 1.65rem;
+        --density-space-12: 2rem;
+        --density-space-16: 2.5rem;
+        --density-section-space: 2.5rem;
+        --density-stack: 1.125rem;
+        --density-block-gap: 1.25rem;
+        --density-block-gap-lg: 1.75rem;
+        --density-subsection-space: 1.25rem;
+        --density-item-gap: 1rem;
+        --density-gap: 0.55rem;
+        --density-gap-sm: 0.4rem;
+        --density-card-pad: 0.8rem;
+        --density-card-pad-lg: 1rem;
+        --density-card-px: 1rem;
+        --density-card-gap: 0.75rem;
+        --density-card-py: 0.7rem;
+        --density-properties-pad: 0.7rem;
+        --density-grid-gap: 0.75rem;
+        --density-page-bottom: 3.5rem;
+        --density-home-cover-md: 9.5rem;
+        --density-hero-pull-md: 3rem;
+        --density-avatar-md: 6.75rem;
+        --density-modal-cover: 9rem;
+        --density-modal-pull: -2.25rem;
+        --density-modal-pad: 1.25rem;
+        --density-modal-px: 2.5rem;
+        --density-modal-pb: 2.25rem;
+        --density-modal-icon-md: 4.25rem;
+        --density-text-h1-md: 2.65rem;
+        --density-text-h2: 1.625rem;
+        --density-text-h3: 1.35rem;
+        --density-text-h3-sm: 1.125rem;
+        --density-text-lead-md: 1.075rem;
+        --density-text-body: 0.875rem;
+        --density-text-body-sm: 0.8125rem;
+        --density-text-copy: 0.75rem;
+        --density-text-meta: 0.7rem;
+        --density-text-case-lead: 0.9375rem;
+        --density-text-case-lead-sm: 0.96875rem;
+        --density-case-space: 1.5rem;
+        --density-text-case-title: 1.125rem;
+        --density-text-project-title: 0.9375rem;
+        --density-text-role: 0.925rem;
+        --density-text-role-sm: 1rem;
+        --density-skills-min-h: 108px;
+    }
+}
+
+/* Density-aware overrides for legacy utility pairs kept for layout expectations */
+html .density-modal-cover {
+    height: var(--density-modal-cover-mobile);
+}
+html .density-modal-content {
+    margin-top: var(--density-modal-pull-mobile);
+}
+@media (min-width: 768px) {
+    html .density-modal-cover {
+        height: var(--density-modal-cover);
+    }
+    html .density-modal-content {
+        margin-top: var(--density-modal-pull);
     }
 }

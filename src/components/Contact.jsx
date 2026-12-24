@@ -240,21 +240,21 @@ const Contact = () => {
     const isSubmitting = status === "submitting";
 
     return (
-        <div ref={containerRef} className="space-y-6 pt-6 max-w-2xl">
-            <h2 className="text-3xl font-bold text-foreground mb-4">Contact</h2>
+        <div ref={containerRef} className="space-y-[var(--density-stack)] pt-[var(--density-space-6)] max-w-2xl">
+            <h2 className="text-[length:var(--density-text-h2)] font-bold text-foreground mb-[var(--density-space-4)]">Contact</h2>
 
-            <div className="space-y-4">
-                <p className="text-foreground/90 leading-relaxed text-[15px]">
+            <div className="space-y-[var(--density-space-4)]">
+                <p className="text-foreground/90 leading-relaxed text-[length:var(--density-text-body)]">
                     Feel free to reach out for collaborations, backend opportunities, or just a friendly hello.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3">
                     {/* Email Card */}
-                    <div className="border border-border/50 rounded-md bg-secondary/20 px-4 py-3 flex flex-col gap-2 flex-1">
+                    <div className="border border-border/50 rounded-md bg-secondary/20 px-[var(--density-card-pad)] py-[var(--density-space-3)] flex flex-col gap-[var(--density-space-2)] flex-1">
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5 text-foreground/80 hover:bg-secondary/50 p-1 -ml-1 rounded-md transition-colors">
                                 <Mail className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                <a href="mailto:me@agprastyo.com" className="text-[14px] font-mono">me@agprastyo.com</a>
+                                <a href="mailto:me@agprastyo.com" className="text-[length:var(--density-text-body-sm)] font-mono">me@agprastyo.com</a>
                             </div>
                             <button
                                 type="button"
@@ -283,7 +283,7 @@ const Contact = () => {
                     </div>
 
                     {/* Direct LinkedIn Quick Message Card */}
-                    <div className="border border-border/50 rounded-md bg-secondary/20 px-4 py-3 flex flex-col justify-between gap-2 flex-1">
+                    <div className="border border-border/50 rounded-md bg-secondary/20 px-[var(--density-card-pad)] py-[var(--density-space-3)] flex flex-col justify-between gap-[var(--density-space-2)] flex-1">
                         <div>
                             <div className="flex items-center gap-2 text-foreground font-medium text-sm mb-1">
                                 <Linkedin className="w-4 h-4 text-[#0077b5]" />
@@ -313,7 +313,7 @@ const Contact = () => {
 
                 {/* Contact Form */}
                 <form
-                    className="space-y-4 pt-4"
+                    className="space-y-[var(--density-space-4)] pt-[var(--density-space-4)]"
                     onSubmit={handleSubmit}
                     onFocusCapture={triggerTurnstileLoad}
                     onPointerDownCapture={triggerTurnstileLoad}
@@ -331,7 +331,7 @@ const Contact = () => {
                             onChange={handleChange}
                         />
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--density-grid-gap)]">
                         <div className="space-y-1.5">
                             <label htmlFor="name" className="text-sm font-medium text-foreground/80">Name</label>
                             <Input

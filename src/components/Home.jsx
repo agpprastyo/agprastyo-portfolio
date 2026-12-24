@@ -61,7 +61,7 @@ const Home = () => {
             {/* Notion Cover Header */}
             <div
                 data-home-cover="true"
-                className="w-full h-36 md:h-48 relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none"
+                className="w-full h-[var(--density-home-cover)] md:h-[var(--density-home-cover-md)] relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none"
             >
                 {/* Decorative architectural grid/lines */}
                 <div 
@@ -86,13 +86,13 @@ const Home = () => {
             </div>
 
             {/* Content Container */}
-            <div className="max-w-5xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-24 relative -mt-14 md:-mt-16">
+            <div className="max-w-5xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-[var(--density-page-bottom)] relative mt-[var(--density-hero-pull)] md:mt-[var(--density-hero-pull-md)]">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
-                <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-8 gap-6">
+                <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-[var(--density-block-gap)] gap-[var(--density-item-gap)]">
                     <div className="flex-1">
                         {/* Breadcrumbs */}
-                        <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-3">
+                        <div className="flex items-center gap-2 text-[length:var(--density-text-meta)] font-mono text-muted-foreground mb-[var(--density-gap)]">
                             <span>workspace</span>
                             <span>/</span>
                             <span>portfolio</span>
@@ -101,10 +101,10 @@ const Home = () => {
                         </div>
 
                         {/* Page Title */}
-                        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3 text-foreground">
+                        <h1 className="text-[length:var(--density-text-h1)] md:text-[length:var(--density-text-h1-md)] font-bold tracking-tight mb-[var(--density-gap)] text-foreground">
                             Agung Prasetyo
                         </h1>
-                        <p className="text-muted-foreground text-lg md:text-xl mb-5 border-l-2 border-primary/50 pl-3 leading-relaxed">
+                        <p className="text-muted-foreground text-[length:var(--density-text-lead)] md:text-[length:var(--density-text-lead-md)] mb-4 border-l-2 border-primary/50 pl-3 leading-relaxed">
                             Backend Engineer specializing in <span className="text-foreground font-medium">Go</span> & <span className="text-foreground font-medium">Node.js</span> microservices
                         </p>
 
@@ -139,7 +139,7 @@ const Home = () => {
                     </div>
 
                     {/* Page Icon (Avatar) with Notion-style ring */}
-                    <div className="w-24 h-24 md:w-32 md:h-32 flex-shrink-0 rounded-full overflow-hidden border-4 border-background bg-background shadow-xl ring-1 ring-border">
+                    <div className="w-[var(--density-avatar)] h-[var(--density-avatar)] md:w-[var(--density-avatar-md)] md:h-[var(--density-avatar-md)] flex-shrink-0 rounded-full overflow-hidden border-4 border-background bg-background shadow-xl ring-1 ring-border">
                         <img
                             src={profilePhoto}
                             alt="Agung Prasetyo"
@@ -153,8 +153,8 @@ const Home = () => {
                 </div>
 
                 {/* Notion-style Properties Block */}
-                <div className="mb-8 border-t border-b border-border/50 py-3">
-                    <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-8 text-[13px]">
+                <div className="mb-[var(--density-block-gap)] border-t border-b border-border/50 py-3">
+                    <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-8 text-[length:var(--density-text-copy)]">
                         <div className="flex items-center gap-2 text-muted-foreground">
                             <MapPin className="w-3.5 h-3.5 text-muted-foreground/70" />
                             <span className="text-muted-foreground/80">Location:</span>
@@ -172,7 +172,7 @@ const Home = () => {
                 </div>
 
                 {/* Notion Callout Box: Current Focus */}
-                <div className="mb-8 p-4 rounded-lg bg-secondary/40 border border-border/60 flex items-start gap-3.5 shadow-sm">
+                <div className="mb-[var(--density-block-gap)] p-[var(--density-card-pad)] rounded-lg bg-secondary/40 border border-border/60 flex items-start gap-[var(--density-space-3-5)] shadow-sm">
                     <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5">
                         <Sparkles className="w-4 h-4" />
                     </div>
@@ -185,7 +185,7 @@ const Home = () => {
                 </div>
 
                 {/* Interactive Backend Ping Snippet */}
-                <div className="mb-14 rounded-lg border border-border/60 bg-secondary/30 overflow-hidden">
+                <div className="mb-[var(--density-block-gap-lg)] rounded-lg border border-border/60 bg-secondary/30 overflow-hidden">
                     <div className="flex items-center justify-between px-3.5 py-2 border-b border-border/40 bg-secondary/50 text-xs text-muted-foreground font-mono">
                         <div className="flex items-center gap-2">
                             <Terminal className="w-3.5 h-3.5 text-primary/70" />
@@ -209,14 +209,14 @@ const Home = () => {
                             )}
                         </button>
                     </div>
-                    <div className="p-3 text-xs font-mono text-muted-foreground flex items-center justify-between overflow-x-auto">
+                    <div className="p-[var(--density-space-3)] text-xs font-mono text-muted-foreground flex items-center justify-between overflow-x-auto">
                         <span className="text-foreground/90 select-all">$ {curlCommand}</span>
                         <span className="text-[11px] text-muted-foreground/60 select-none pl-4">HTTP 200 OK • 12ms</span>
                     </div>
                 </div>
 
                 {/* Page Sections */}
-                <div className="space-y-16">
+                <div className="space-y-[var(--density-section-space)]">
                     <RevealSection id="about">
                         <Suspense fallback={<SectionFallback />}>
                             <About />

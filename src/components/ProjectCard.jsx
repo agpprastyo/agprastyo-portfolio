@@ -109,24 +109,24 @@ const ProjectCard = ({ project }) => {
                 }}
                 aria-label={`Open ${project.name} details`}
             >
-                <div className="flex min-w-0 flex-col justify-between gap-4 px-5 py-4 sm:flex-row sm:items-start">
-                    <div className="flex min-w-0 items-start gap-3">
+                <div className="flex min-w-0 flex-col justify-between gap-[var(--density-card-gap)] px-[var(--density-card-px)] py-[var(--density-card-py)] sm:flex-row sm:items-start">
+                    <div className="flex min-w-0 items-start gap-[var(--density-space-3)]">
                         <div className="mt-0.5 flex-shrink-0 rounded-md bg-secondary p-2">
                             <ProjectIcon className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <div className="min-w-0">
-                            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] font-semibold text-foreground hover:underline hover:decoration-muted-foreground/50 hover:underline-offset-4">
+                            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--density-text-project-title)] font-semibold text-foreground hover:underline hover:decoration-muted-foreground/50 hover:underline-offset-4">
                                 <span>{project.name}</span>
                                 <span className="text-[11px] font-normal text-muted-foreground">
                                     {project.subtitle}
                                 </span>
                             </h3>
                             {project.summary && (
-                                <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
+                                <p className="mt-1 max-w-xl text-[length:var(--density-text-meta)] leading-relaxed text-muted-foreground">
                                     {project.summary}
                                 </p>
                             )}
-                            <div className="mt-2.5 flex flex-wrap gap-1">
+                            <div className="mt-[var(--density-space-2-5)] flex flex-wrap gap-1">
                                 {project.stack.slice(0, 5).map((tech) => (
                                     <Badge
                                         key={tech}
@@ -152,7 +152,7 @@ const ProjectCard = ({ project }) => {
                 {/* Card Action Buttons (always visible at bottom) */}
                 {(source || demo) && (
                     <div
-                        className="flex flex-wrap items-center justify-end gap-2 border-t border-border/40 bg-muted/20 px-5 py-2.5"
+                        className="flex flex-wrap items-center justify-end gap-[var(--density-space-2)] border-t border-border/40 bg-muted/20 px-[var(--density-card-px)] py-[var(--density-space-2-5)]"
                         onClick={(event) => event.stopPropagation()}
                     >
                         {source && (
@@ -215,7 +215,7 @@ const ProjectCard = ({ project }) => {
                             data-project-modal-scroll="true"
                         >
                             {/* Header Cover Layer */}
-                            <div className="relative flex h-32 w-full flex-shrink-0 items-start justify-end overflow-hidden border-b border-border/40 bg-gradient-to-r from-secondary via-secondary/70 to-secondary/90 p-4 md:h-44">
+                            <div className="density-modal-cover relative flex h-32 w-full flex-shrink-0 items-start justify-end overflow-hidden border-b border-border/40 bg-gradient-to-r from-secondary via-secondary/70 to-secondary/90 p-[var(--density-card-pad)] md:h-44">
                                 {coverSrc ? (
                                     <img
                                         src={coverSrc}
@@ -256,20 +256,20 @@ const ProjectCard = ({ project }) => {
                                 </button>
                             </div>
 
-                            <div className="relative -mt-10 p-6 md:px-12 md:pb-12 md:-mt-12">
+                            <div className="density-modal-content relative -mt-10 p-[var(--density-modal-pad)] md:px-[var(--density-modal-px)] md:pb-[var(--density-modal-pb)] md:-mt-12">
                                 {/* Project Icon overlapping the cover */}
-                                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-lg border-4 border-background bg-background shadow-sm md:h-20 md:w-20">
+                                <div className="mb-[var(--density-space-6)] flex h-[var(--density-modal-icon)] w-[var(--density-modal-icon)] items-center justify-center rounded-lg border-4 border-background bg-background shadow-sm md:h-[var(--density-modal-icon-md)] md:w-[var(--density-modal-icon-md)]">
                                     <ProjectIcon className="h-8 w-8 text-muted-foreground md:h-10 md:w-10" />
                                 </div>
 
                                 {/* Project identity (rendered once, above the tabs) */}
                                 <h2
                                     id={modalId}
-                                    className="mb-2 text-2xl font-bold tracking-tight md:text-3xl"
+                                    className="mb-[var(--density-space-2)] text-[length:var(--density-text-h3)] font-bold tracking-tight md:text-[length:var(--density-text-h2)]"
                                 >
                                     {project.name}
                                 </h2>
-                                <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground md:text-sm">
+                                <div className="mb-[var(--density-space-6)] flex flex-wrap items-center gap-x-[var(--density-space-2-5)] gap-y-1 font-mono text-[length:var(--density-text-meta)] text-muted-foreground md:text-[length:var(--density-text-body-sm)]">
                                     <span>{project.subtitle}</span>
                                     <span className="text-border" aria-hidden="true">
                                         |
@@ -278,7 +278,7 @@ const ProjectCard = ({ project }) => {
                                 </div>
 
                                 {/* Properties Area (Notion-like database properties) */}
-                                <div className="mb-5 flex flex-col gap-2.5 rounded-lg border border-border/50 bg-secondary/30 p-3.5 text-[13px]">
+                                <div className="mb-[var(--density-space-5)] flex flex-col gap-[var(--density-space-2-5)] rounded-lg border border-border/50 bg-secondary/30 p-[var(--density-properties-pad)] text-[length:var(--density-text-copy)]">
                                     <div className="flex items-start gap-4">
                                         <span className="w-24 flex-shrink-0 text-muted-foreground">
                                             Stack
@@ -319,7 +319,7 @@ const ProjectCard = ({ project }) => {
                                 <div
                                     ref={tabsRef}
                                     data-project-tabs="true"
-                                    className="mb-5 flex flex-wrap items-center gap-2 border-b border-border/60 pb-1.5"
+                                    className="mb-[var(--density-space-5)] flex flex-wrap items-center gap-[var(--density-space-2)] border-b border-border/60 pb-1.5"
                                     role="tablist"
                                     aria-label="Project sections"
                                 >
@@ -351,7 +351,7 @@ const ProjectCard = ({ project }) => {
 
                                 {/* Active tab content only — the identity block above is never repeated */}
                                 {activeTab === "overview" && (
-                                    <ul className="mb-4 ml-5 list-disc list-outside space-y-2.5 text-[14px] leading-relaxed text-foreground/90 marker:text-muted-foreground/60">
+                                    <ul className="mb-[var(--density-space-4)] ml-5 list-disc list-outside space-y-[var(--density-space-2-5)] text-[length:var(--density-text-body-sm)] leading-relaxed text-foreground/90 marker:text-muted-foreground/60">
                                         {project.overview.map((desc, index) => (
                                             <li key={index}>
                                                 <InlineText text={desc} />
@@ -384,7 +384,7 @@ const ProjectCard = ({ project }) => {
                                     </div>
                                 )}
 
-                                <div className="flex w-full flex-wrap gap-3 border-t border-border/50 pt-4">
+                                <div className="flex w-full flex-wrap gap-[var(--density-space-3)] border-t border-border/50 pt-[var(--density-space-4)]">
                                     {source && (
                                         <Button
                                             asChild
