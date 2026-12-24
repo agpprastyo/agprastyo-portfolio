@@ -121,3 +121,31 @@
 .font-mono * {
     font-family: inherit;
 }
+
+@layer components {
+    /* Animasi alur diagram arsitektur — murni CSS, tidak ada library/JS animasi. */
+    @keyframes flow-fade-up {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes flow-dot {
+        0% { transform: translateY(-8px); opacity: 0.65; }
+        100% { transform: translateY(44px); opacity: 0.85; }
+    }
+
+    .animate-flow-fade-up {
+        animation: flow-fade-up 0.5s ease-out forwards;
+    }
+
+    .animate-flow-dot {
+        animation: flow-dot 3s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .animate-flow-fade-up,
+        .animate-flow-dot {
+            animation: none !important;
+        }
+    }
+}

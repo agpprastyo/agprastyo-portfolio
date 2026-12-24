@@ -14,15 +14,15 @@ const Layout = () => {
             </div>
 
             {/* Right side floating navigation */}
-            <div className="hidden lg:block fixed right-0 top-0 h-screen w-48 pointer-events-none z-50">
+            <div className="hidden xl:block fixed right-0 top-0 h-screen w-48 pointer-events-none z-50">
                 <TableOfContents />
             </div>
             
             {/* Main Content Area */}
             <main id="main-scroll-area" className="w-full flex-1 flex justify-center relative">
                 
-                {/* Content bounded wrapper */}
-                <div className="w-full max-w-4xl min-h-full">
+                {/* Full-width wrapper so page covers can go edge-to-edge; pages center their own content */}
+                <div className="w-full min-h-full">
                     <div className="pb-24">
                         <Outlet />
                     </div>
