@@ -24,8 +24,7 @@ export const ProfileTile = () => {
                                 alt="Agung Prasetyo" 
                                 width={64}
                                 height={64}
-                                // eslint-disable-next-line react/no-unknown-property -- React 18 passes lowercase HTML attribute through without warning
-                                fetchpriority="high"
+                                fetchPriority="high"
                                 className="w-full h-full object-cover filter contrast-110"
                             />
                         </div>
@@ -56,8 +55,8 @@ export const ProfileTile = () => {
                 </div>
 
                 {/* Quick Brutalist Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800 font-mono text-xs">
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center justify-between pt-2 border-t border-zinc-800 font-mono text-xs">
+                    <div className="flex items-center gap-2">
                         <a 
                             href="https://github.com/agpprastyo" 
                             target="_blank" 

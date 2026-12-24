@@ -98,7 +98,7 @@ const MermaidDiagram = ({ chart }) => {
     return (
         <div
             ref={containerRef}
-            className="mermaid-scroll w-full min-w-0 overflow-x-auto overscroll-x-contain custom-bento-scroll"
+            className="mermaid-scroll w-full min-w-0 overflow-x-auto overscroll-x-contain"
             style={{ "--mermaid-natural-width": `${naturalWidth}px` }}
             aria-label="System architecture diagram"
         >

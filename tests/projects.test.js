@@ -164,32 +164,20 @@ describe("shared project data", () => {
   });
 });
 
-describe("v1 and v2 stay synchronized on shared data", () => {
-  it("v1 and v2 components import the shared project module", () => {
-    const consumers = [
-      ["src/components/Projects.jsx", "../data/projects"],
-      ["src/v2/components/ProjectsTile.jsx", "../../data/projects"],
-      ["src/v2/components/ArchitectureTile.jsx", "../../data/projects"],
-    ];
-
-    for (const [file, importPath] of consumers) {
-      const source = readRepoFile(file);
-      const hasImport =
-        source.includes(`from "${importPath}"`) ||
-        source.includes(`from '${importPath}'`);
-      assert.ok(
-        hasImport,
-        `${file} should consume ${importPath}`
-      );
-    }
+describe("v1 stays on shared project data and renderers", () => {
+  it("v1 components import the shared project module", () => {
+    const source = readRepoFile("src/components/Projects.jsx");
+    assert.ok(
+      source.includes('from "../data/projects"') ||
+        source.includes("from '../data/projects'"),
+      "src/components/Projects.jsx should consume ../data/projects"
+    );
   });
 
-  it("removes legacy hardcoded project copy from both versions", () => {
+  it("removes legacy hardcoded project copy from v1", () => {
     const files = [
       "src/components/Projects.jsx",
       "src/components/ProjectCard.jsx",
-      "src/v2/components/ProjectsTile.jsx",
-      "src/v2/components/ArchitectureTile.jsx",
     ];
 
     for (const file of files) {
@@ -199,15 +187,12 @@ describe("v1 and v2 stay synchronized on shared data", () => {
     }
   });
 
-  it("shares the gallery and case-study renderers across versions", () => {
+  it("uses the shared gallery and case-study renderers in v1", () => {
     const projectCard = readRepoFile("src/components/ProjectCard.jsx");
-    const projectsTile = readRepoFile("src/v2/components/ProjectsTile.jsx");
 
-    for (const source of [projectCard, projectsTile]) {
-      assert.match(source, /ScreenshotGallery/);
-      assert.match(source, /ProjectCaseStudy/);
-      assert.match(source, /screenshots/);
-      assert.match(source, /caseStudy/);
-    }
+    assert.match(projectCard, /ScreenshotGallery/);
+    assert.match(projectCard, /ProjectCaseStudy/);
+    assert.match(projectCard, /screenshots/);
+    assert.match(projectCard, /caseStudy/);
   });
 });

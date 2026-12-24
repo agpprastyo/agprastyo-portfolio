@@ -108,27 +108,30 @@
     background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Mobile / tablet layout for v2 Bento tiles: natural height stacked feed */
-@media (max-width: 1023px) {
-    .bento-card {
-        height: auto !important;
-    }
-
-    .bento-card-content {
-        overflow: visible !important;
-        max-height: none !important;
-    }
-
-    .bento-card .drag-handle {
-        cursor: default;
-    }
-}
-
-/* Responsive Mermaid diagrams: readable natural size with contained horizontal scroll */
+/* Responsive Mermaid diagrams (v1 modal): readable natural size with contained horizontal scroll */
 .mermaid-scroll {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: #3f3f46 transparent;
+}
+
+.mermaid-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.mermaid-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mermaid-scroll::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+    border: 0;
+    border-radius: 999px;
+}
+
+.mermaid-scroll::-webkit-scrollbar-thumb:hover {
+    background: #52525b;
 }
 
 .mermaid-scroll .mermaid-svg {
@@ -140,31 +143,6 @@
     max-width: none !important;
     height: auto !important;
     width: max(100%, min(var(--mermaid-natural-width, 800px), 800px));
-}
-
-/* Custom thin scrollbars for bento cards / diagrams / horizontal panning */
-.custom-bento-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #3f3f46 transparent;
-}
-
-.custom-bento-scroll::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-.custom-bento-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.custom-bento-scroll::-webkit-scrollbar-thumb {
-    background: #3f3f46;
-    border: 0;
-    border-radius: 999px;
-}
-
-.custom-bento-scroll::-webkit-scrollbar-thumb:hover {
-    background: #52525b;
 }
 
 /* Font Switcher Classes */
