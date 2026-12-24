@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from "./ui/badge";
-import { Download, Eye, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap } from 'lucide-react';
+import { Download, Eye, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap, ChevronDown } from 'lucide-react';
 import { Button } from "./ui/button";
 
 const categoryIcons = {
@@ -133,32 +133,126 @@ const About = () => {
     };
 
     const [activeSkillGroup, setActiveSkillGroup] = useState(aboutData.skills[0].category);
+    const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
+    const resumeMenuRef = useRef(null);
+    const resumeMenuButtonRef = useRef(null);
+    const resumeMenuItemRef = useRef(null);
+
+    const focusResumeMenuItem = () => {
+        requestAnimationFrame(() => resumeMenuItemRef.current?.focus());
+    };
+
+    useEffect(() => {
+        if (!isResumeMenuOpen) return undefined;
+
+        const handlePointerDown = (event) => {
+            if (!resumeMenuRef.current?.contains(event.target)) {
+                setIsResumeMenuOpen(false);
+            }
+        };
+        const handleEscape = (event) => {
+            if (event.key === 'Escape') {
+                setIsResumeMenuOpen(false);
+                resumeMenuButtonRef.current?.focus();
+            }
+        };
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [isResumeMenuOpen]);
+
+    const handleResumeMenuClick = (event) => {
+        const willOpen = !isResumeMenuOpen;
+        setIsResumeMenuOpen(willOpen);
+        if (willOpen && event.detail === 0) {
+            focusResumeMenuItem();
+        }
+    };
+
+    const handleResumeMenuButtonKeyDown = (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setIsResumeMenuOpen(true);
+            focusResumeMenuItem();
+        } else if (event.key === 'Escape' && isResumeMenuOpen) {
+            event.preventDefault();
+            setIsResumeMenuOpen(false);
+        }
+    };
+
+    const handleResumeMenuKeyDown = (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsResumeMenuOpen(false);
+            resumeMenuButtonRef.current?.focus();
+        } else if (event.key === 'Tab') {
+            setIsResumeMenuOpen(false);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            resumeMenuItemRef.current?.focus();
+        }
+    };
 
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 className="text-3xl font-bold text-foreground">About Me</h2>
-                <div className="flex items-center gap-2">
+                <div ref={resumeMenuRef} className="relative z-30 inline-flex items-stretch">
                     <Button
                         asChild
-                        variant="ghost"
                         size="sm"
-                        className="gap-2 text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 border border-border/40"
-                    >
-                        <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
-                            <Eye className="w-4 h-4" /> View Resume
-                        </a>
-                    </Button>
-                    <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="gap-2 border-border/60 bg-background hover:bg-secondary"
+                        className="gap-2 rounded-r-none"
                     >
                         <a href={resumeDownloadUrl} download={resumeFilename}>
                             <Download className="w-4 h-4" /> Download Resume
                         </a>
                     </Button>
+                    <Button
+                        ref={resumeMenuButtonRef}
+                        type="button"
+                        size="sm"
+                        id="resume-options-button"
+                        aria-label="More resume options"
+                        aria-haspopup="menu"
+                        aria-expanded={isResumeMenuOpen}
+                        aria-controls="resume-options-menu"
+                        onClick={handleResumeMenuClick}
+                        onKeyDown={handleResumeMenuButtonKeyDown}
+                        className="rounded-l-none border-l border-primary-foreground/25 px-2"
+                    >
+                        <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-150 ${isResumeMenuOpen ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                        />
+                    </Button>
+                    {isResumeMenuOpen && (
+                        <div
+                            id="resume-options-menu"
+                            role="menu"
+                            aria-labelledby="resume-options-button"
+                            onKeyDown={handleResumeMenuKeyDown}
+                            className="absolute right-0 top-full z-50 mt-1.5 w-max min-w-[11.5rem] max-w-[calc(100vw-2rem)] rounded-md border border-border/60 bg-popover p-1 text-popover-foreground shadow-lg"
+                        >
+                            <a
+                                ref={resumeMenuItemRef}
+                                role="menuitem"
+                                tabIndex={-1}
+                                href={resumeUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setIsResumeMenuOpen(false)}
+                                className="flex w-full items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary focus:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <Eye className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                                View in browser
+                            </a>
+                        </div>
+                    )}
                 </div>
             </div>
 

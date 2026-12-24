@@ -459,15 +459,26 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(home, /max-w-5xl/);
   });
 
-  it("offers separate View and Download resume actions", () => {
+  it("renders the resume split button with a primary download and an accessible menu", () => {
     const about = readRepoFile("src/components/About.jsx");
-    assert.match(about, /View Resume/);
+    assert.doesNotMatch(about, /View Resume/);
     assert.match(about, /Download Resume/);
+    assert.match(about, /View in browser/);
     assert.match(about, /\/api\/resume/);
     assert.match(about, /download=\{resumeFilename\}/);
     assert.match(
       about,
       /https:\/\/assets\.agprastyo\.com\/Agung_Prasetyo_Backend_Engineer_Resume\.pdf/
     );
+    assert.match(about, /aria-haspopup="menu"/);
+    assert.match(about, /aria-expanded=\{isResumeMenuOpen\}/);
+    assert.match(about, /aria-controls="resume-options-menu"/);
+    assert.match(about, /role="menu"/);
+    assert.match(about, /role="menuitem"/);
+    assert.match(about, /target="_blank"/);
+    assert.match(about, /rel="noopener noreferrer"/);
+    assert.match(about, /'ArrowDown'/);
+    assert.match(about, /'Escape'/);
+    assert.match(about, /document\.addEventListener\('pointerdown'/);
   });
 });

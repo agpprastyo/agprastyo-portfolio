@@ -50,10 +50,10 @@ npm run check
 
 The resume PDF is hosted externally on Cloudflare R2 at `https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf` rather than committed to the repository.
 
-- **View Resume** links directly to the R2 PDF and opens it in a new tab.
-- **Download Resume** links to the same-origin endpoint `/api/resume` (`functions/api/resume.js`). The Pages Function proxies the PDF from R2 and responds with `Content-Type: application/pdf` and `Content-Disposition: attachment; filename="Agung_Prasetyo_Backend_Engineer_Resume.pdf"`, so browsers download the unchanged file instead of opening it.
+- **Download Resume** is the primary action of the resume split button and links to the same-origin endpoint `/api/resume` (`functions/api/resume.js`). The Pages Function proxies the PDF from R2 and responds with `Content-Type: application/pdf` and `Content-Disposition: attachment; filename="Agung_Prasetyo_Backend_Engineer_Resume.pdf"`, so browsers download the unchanged file instead of opening it.
+- The adjacent dropdown segment opens **View in browser**, which links directly to the R2 PDF and opens it in a new tab. It is keyboard accessible (Enter/Space, arrow keys, Escape) and closes on outside click.
 
-No extra Cloudflare configuration is required: `/api/*` is already routed to Pages Functions by `public/_routes.json`, and the function needs no bindings or secrets. Deploying the site (or previewing the branch build) publishes `/api/resume` automatically. If the resume file is moved in R2, update `RESUME_URL` in `functions/api/resume.js` and the link in `src/components/About.jsx` together.
+No extra Cloudflare configuration is required: `/api/*` is already routed to Pages Functions by `public/_routes.json`, and the function needs no bindings or secrets. Deploying the site (or previewing the branch build) publishes `/api/resume` automatically. If the resume file is moved in R2, update `RESUME_URL` in `functions/api/resume.js` and the resume links in `src/components/About.jsx` together.
 
 ## Contact Form (Cloudflare Pages Function)
 
