@@ -264,7 +264,7 @@ const ScreenshotGallery = ({ screenshots = [], note = null }) => {
                     ))}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-border/60 bg-background/70 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-[var(--density-space-3)] border-t border-border/60 bg-background/70 px-[var(--density-space-3)] py-[var(--density-space-2-5)]">
                     <button
                         type="button"
                         onClick={() => goTo(activeIndex - 1)}
@@ -313,9 +313,9 @@ const ScreenshotGallery = ({ screenshots = [], note = null }) => {
                 </div>
             </div>
 
-            <div className="mt-3 space-y-1.5 text-center">
+            <div className="mt-[var(--density-space-3)] space-y-[var(--density-space-1-5)] text-center">
                 <p
-                    className="min-h-[1.25rem] text-[12px] leading-relaxed text-foreground/80"
+                    className="min-h-[1.25rem] text-[length:var(--density-text-meta)] leading-relaxed text-foreground/80"
                     aria-live="polite"
                 >
                     {screenshots[activeIndex]?.caption}

@@ -48,7 +48,7 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
     return (
         <div data-architecture-diagram="true" className="min-w-0 space-y-5">
             {description && (
-                <p className="text-[14px] leading-7 text-foreground/80">
+                <p className="text-[length:var(--density-text-body-sm)] leading-7 text-foreground/80">
                     {description}
                 </p>
             )}
