@@ -37,9 +37,9 @@ export const PROJECTS = [
             "Cash-only IndexedDB offline outbox + encrypted AES-256-GCM R2 backups"
         ],
         cover: {
-            src: `${ASSET_BASE}/lokakas/landing.png`,
-            alt: "LokaKas landing page with a headline, interactive product keypad, and 58 mm receipt preview",
-            position: "center top"
+            src: `${ASSET_BASE}/lokakas/cover-hero.png`,
+            alt: "LokaKas landing hero with the headline and edge POS pitch on a warm off-white background",
+            position: "left center"
         },
         screenshots: [
             {
@@ -304,9 +304,9 @@ export const PROJECTS = [
             "SvelteKit 5 dashboard, live pubsub feed, SSRF-safe alert delivery + HMAC webhook signing"
         ],
         cover: {
-            src: `${ASSET_BASE}/kinetiq/desktop-hero-light.png`,
-            alt: "Kinetiq landing page in light theme with the hero headline, quickstart command, and an illustrative analytics dashboard preview",
-            position: "center 24%"
+            src: `${ASSET_BASE}/kinetiq/cover-hero-light.png`,
+            alt: "Kinetiq landing hero in light theme with the headline and quickstart command",
+            position: "center"
         },
         screenshots: [
             {

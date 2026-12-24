@@ -10,14 +10,12 @@ const LAYER_ICONS = {
 };
 
 const getNodeGridClass = (count) => {
-    if (count >= 4) return "grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4";
-    if (count === 3) return "grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3";
+    if (count >= 3) return "grid-cols-1 min-[420px]:grid-cols-2";
     if (count === 2) return "grid-cols-1 min-[420px]:grid-cols-2";
     return "grid-cols-1";
 };
 
-const getStepGridClass = (count) =>
-    count >= 5 ? "sm:grid-cols-2 lg:grid-cols-5" : "sm:grid-cols-2 lg:grid-cols-4";
+const getStepGridClass = (count) => (count >= 3 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1");
 
 const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
     if (!architecture) return null;
@@ -27,7 +25,7 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
     return (
         <div className="min-w-0 space-y-5">
             {description && (
-                <p className="max-w-[72ch] text-[14px] leading-7 text-foreground/80">
+                <p className="text-[14px] leading-7 text-foreground/80">
                     {description}
                 </p>
             )}
@@ -72,7 +70,7 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
                                                     key={node.title}
                                                     className="min-w-0 rounded-md border border-border/60 bg-secondary/15 px-3 py-2.5"
                                                 >
-                                                    <p className="text-[13px] font-semibold leading-snug text-foreground">
+                                                    <p className="break-words text-[13px] font-semibold leading-snug text-foreground">
                                                         {node.title}
                                                     </p>
                                                     {node.detail && (

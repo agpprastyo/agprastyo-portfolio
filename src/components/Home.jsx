@@ -59,7 +59,10 @@ const Home = () => {
     return (
         <div className="flex flex-col w-full">
             {/* Notion Cover Header */}
-            <div className="w-full h-36 md:h-48 relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none">
+            <div
+                data-home-cover="true"
+                className="w-full h-36 md:h-48 relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-primary/5 to-primary/10 border-b border-border/40 select-none"
+            >
                 {/* Decorative architectural grid/lines */}
                 <div 
                     className="absolute inset-0 opacity-40 dark:opacity-25"

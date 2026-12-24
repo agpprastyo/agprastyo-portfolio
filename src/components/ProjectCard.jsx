@@ -1,37 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import {
-    Calendar,
-    Camera,
-    Code2,
-    ExternalLink,
-    FileCode,
-    FileText,
-    Github,
-    Info,
-    Layers,
-    Network,
-    Store,
-    X
-} from "lucide-react";
+import { ExternalLink, Github, FileCode, Store, Layers, X } from "lucide-react";
 import InlineText from "./InlineText";
 import ScreenshotGallery from "./ScreenshotGallery";
 import ProjectCaseStudy from "./ProjectCaseStudy";
 import ArchitectureDiagram from "./ArchitectureDiagram";
 
 const TAB_ITEMS = [
-    { id: "overview", label: "Overview", icon: Info },
-    { id: "screenshots", label: "Screenshots", icon: Camera },
-    { id: "architecture", label: "System Flow", icon: Network },
-    { id: "caseStudy", label: "Case Study", icon: FileText }
+    { id: "overview", label: "Overview" },
+    { id: "screenshots", label: "Screenshots" },
+    { id: "architecture", label: "System Flow" },
+    { id: "caseStudy", label: "Case Study" }
 ];
 
 const ProjectCard = ({ project }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("overview");
     const modalScrollRef = useRef(null);
+    const tabsRef = useRef(null);
 
     useEffect(() => {
         if (isModalOpen) {
@@ -67,9 +55,9 @@ const ProjectCard = ({ project }) => {
         project.iconType === "store" ? Store : project.iconType === "layers" ? Layers : FileCode;
     const screenshots = project.screenshots || [];
 
-    const coverSrc = project.cover?.src || screenshots[0]?.src || null;
-    const coverAlt = project.cover?.alt || screenshots[0]?.alt || `${project.name} cover image`;
-    const coverPosition = project.cover?.position || "center top";
+    const coverSrc = project.cover?.src || null;
+    const coverAlt = project.cover?.alt || `${project.name} cover image`;
+    const coverPosition = project.cover?.position || "center";
 
     const openModal = () => {
         setActiveTab("overview");
@@ -78,8 +66,29 @@ const ProjectCard = ({ project }) => {
 
     const switchTab = (tabId) => {
         setActiveTab(tabId);
-        if (modalScrollRef.current) modalScrollRef.current.scrollTop = 0;
     };
+
+    useLayoutEffect(() => {
+        if (!isModalOpen) return;
+
+        const modal = modalScrollRef.current;
+        if (!modal) return;
+
+        if (activeTab === "overview") {
+            modal.scrollTop = 0;
+            return;
+        }
+
+        const tabs = tabsRef.current;
+        if (!tabs) return;
+
+        const offset =
+            tabs.getBoundingClientRect().top -
+            modal.getBoundingClientRect().top +
+            modal.scrollTop -
+            12;
+        modal.scrollTop = Math.max(0, offset);
+    }, [activeTab, isModalOpen]);
 
     const modalId = `project-modal-${project.id}`;
 
@@ -186,258 +195,218 @@ const ProjectCard = ({ project }) => {
                 )}
             </div>
 
-            {/* Full-screen / near-full-screen project modal, portaled to body */}
+            {/* Project modal, restored to the original centered Notion-like geometry and portaled to body */}
             {isModalOpen &&
                 typeof document !== "undefined" &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[100] flex items-stretch justify-center bg-black/55 backdrop-blur-sm md:items-center md:p-4 lg:p-6"
+                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm sm:p-6"
                         onClick={() => setIsModalOpen(false)}
                         role="presentation"
                     >
                         <div
-                            className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-background shadow-2xl md:h-[calc(100dvh-2rem)] md:max-w-[1180px] md:rounded-2xl md:border md:border-border/60 lg:h-[calc(100dvh-3rem)]"
+                            ref={modalScrollRef}
+                            className="smooth-scroll relative flex max-h-[85vh] w-full max-w-3xl flex-col overflow-y-auto rounded-xl border border-border/50 bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200"
                             onClick={(event) => event.stopPropagation()}
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby={modalId}
+                            data-project-modal="true"
+                            data-project-modal-scroll="true"
                         >
-                            {/* Sticky header with close button and tabs */}
-                            <header className="sticky top-0 z-20 flex-shrink-0 border-b border-border/60 bg-background/95 backdrop-blur-md">
-                                <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 sm:px-8">
-                                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                                        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-border/60 bg-secondary sm:h-10 sm:w-10">
-                                            <ProjectIcon className="h-4 w-4 text-foreground/80 sm:h-5 sm:w-5" />
-                                        </span>
-                                        <div className="min-w-0">
-                                            <h2
-                                                id={modalId}
-                                                className="truncate text-sm font-semibold text-foreground sm:text-base"
-                                            >
-                                                {project.name}
-                                            </h2>
-                                            <p className="truncate font-mono text-[10px] text-muted-foreground sm:text-[11px]">
-                                                {project.subtitle}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-shrink-0 items-center gap-1.5">
-                                        {demo && (
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                size="sm"
-                                                className="hidden h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium sm:inline-flex"
-                                            >
-                                                <a
-                                                    href={demo}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    onClick={(event) => event.stopPropagation()}
-                                                >
-                                                    <ExternalLink className="h-3.5 w-3.5" />
-                                                    {demoLabel}
-                                                </a>
-                                            </Button>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                setIsModalOpen(false);
+                            {/* Header Cover Layer */}
+                            <div className="relative flex h-32 w-full flex-shrink-0 items-start justify-end overflow-hidden border-b border-border/40 bg-gradient-to-r from-secondary via-secondary/70 to-secondary/90 p-4 md:h-44">
+                                {coverSrc ? (
+                                    <img
+                                        src={coverSrc}
+                                        alt={coverAlt}
+                                        width={1440}
+                                        height={900}
+                                        decoding="async"
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                        style={{ objectPosition: coverPosition }}
+                                    />
+                                ) : (
+                                    <>
+                                        <div
+                                            className="absolute inset-0 opacity-40 dark:opacity-25"
+                                            aria-hidden="true"
+                                            style={{
+                                                backgroundImage:
+                                                    "linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px)",
+                                                backgroundSize: "24px 24px"
                                             }}
-                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                            aria-label="Close project details"
-                                        >
-                                            <X className="h-4 w-4" />
-                                        </button>
-                                    </div>
+                                        />
+                                        <div
+                                            className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"
+                                            aria-hidden="true"
+                                        />
+                                    </>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        setIsModalOpen(false);
+                                    }}
+                                    className="relative z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    aria-label="Close project details"
+                                >
+                                    <X className="h-4 w-4 text-foreground" />
+                                </button>
+                            </div>
+
+                            <div className="relative -mt-10 p-6 md:px-12 md:pb-12 md:-mt-12">
+                                {/* Project Icon overlapping the cover */}
+                                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-lg border-4 border-background bg-background shadow-sm md:h-20 md:w-20">
+                                    <ProjectIcon className="h-8 w-8 text-muted-foreground md:h-10 md:w-10" />
                                 </div>
 
-                                <div className="mx-auto w-full max-w-5xl px-4 pb-2.5 sm:px-8">
-                                    <div
-                                        className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:items-center"
-                                        role="tablist"
-                                        aria-label="Project sections"
-                                    >
-                                        {TAB_ITEMS.map((tab) => {
-                                            const TabIcon = tab.icon;
-                                            const isActive = activeTab === tab.id;
-                                            return (
-                                                <button
-                                                    key={tab.id}
-                                                    type="button"
-                                                    role="tab"
-                                                    aria-selected={isActive}
-                                                    onClick={() => switchTab(tab.id)}
-                                                    className={`inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:justify-start sm:text-xs ${
-                                                        isActive
-                                                            ? "bg-secondary font-semibold text-foreground"
-                                                            : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
-                                                    }`}
+                                {/* Project identity (rendered once, above the tabs) */}
+                                <h2
+                                    id={modalId}
+                                    className="mb-2 text-2xl font-bold tracking-tight md:text-3xl"
+                                >
+                                    {project.name}
+                                </h2>
+                                <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted-foreground md:text-sm">
+                                    <span>{project.subtitle}</span>
+                                    <span className="text-border" aria-hidden="true">
+                                        |
+                                    </span>
+                                    <span>{project.date}</span>
+                                </div>
+
+                                {/* Properties Area (Notion-like database properties) */}
+                                <div className="mb-5 flex flex-col gap-2.5 rounded-lg border border-border/50 bg-secondary/30 p-3.5 text-[13px]">
+                                    <div className="flex items-start gap-4">
+                                        <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                            Stack
+                                        </span>
+                                        <div className="flex flex-1 flex-wrap gap-1.5">
+                                            {project.stack.map((tech) => (
+                                                <Badge
+                                                    key={tech}
+                                                    variant="secondary"
+                                                    className="h-5 rounded-[4px] bg-secondary px-2 py-0.5 font-mono text-[10px] font-normal text-foreground/80"
                                                 >
-                                                    <TabIcon className="h-3.5 w-3.5" />
-                                                    <span>{tab.label}</span>
-                                                    {tab.id === "screenshots" && screenshots.length > 0 && (
-                                                        <span className="font-mono text-[10px] text-muted-foreground/70">
-                                                            ({screenshots.length})
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            </header>
-
-                            <div
-                                ref={modalScrollRef}
-                                className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-                                data-project-modal-scroll="true"
-                            >
-                                {/* Cover banner (R2 screenshot or a tidy fallback) */}
-                                <div className="relative h-40 w-full overflow-hidden border-b border-border/60 bg-secondary/40 sm:h-56 md:h-64">
-                                    {coverSrc ? (
-                                        <>
-                                            <img
-                                                src={coverSrc}
-                                                alt={coverAlt}
-                                                width={1440}
-                                                height={900}
-                                                decoding="async"
-                                                className="h-full w-full object-cover"
-                                                style={{ objectPosition: coverPosition }}
-                                            />
-                                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/85 via-background/10 to-transparent" />
-                                        </>
-                                    ) : (
-                                        <div className="absolute inset-0 bg-gradient-to-r from-secondary via-secondary/70 to-secondary/90">
-                                            <div
-                                                className="absolute inset-0 opacity-40"
-                                                style={{
-                                                    backgroundImage:
-                                                        "linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px)",
-                                                    backgroundSize: "24px 24px"
-                                                }}
-                                            />
-                                            <div className="absolute inset-0 flex items-center justify-end pr-8 opacity-25">
-                                                <ProjectIcon className="h-24 w-24 text-foreground" />
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-                                    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                                                {project.name}
-                                            </h3>
-                                            <p className="mt-1 text-sm text-muted-foreground">
-                                                {project.subtitle}
-                                            </p>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                                            <span className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/30 px-2 py-1">
-                                                <Calendar className="h-3 w-3" />
-                                                {project.date}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1.5 rounded-md border border-border/60 bg-secondary/30 px-2 py-1">
-                                                <Code2 className="h-3 w-3" />
-                                                Personal Project
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Properties Area (Notion-like database properties) */}
-                                    <div className="mb-6 flex flex-col gap-2.5 rounded-xl border border-border/60 bg-secondary/20 p-3.5 text-[13px] sm:p-4">
-                                        <div className="flex items-start gap-2 sm:gap-4">
-                                            <span className="w-20 flex-shrink-0 text-muted-foreground sm:w-24">
-                                                Stack
-                                            </span>
-                                            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-                                                {project.stack.map((tech) => (
-                                                    <Badge
-                                                        key={tech}
-                                                        variant="secondary"
-                                                        className="h-5 rounded-[4px] bg-secondary px-2 py-0.5 font-mono text-[10px] font-normal text-foreground/80"
-                                                    >
-                                                        {tech}
-                                                    </Badge>
-                                                ))}
-                                            </div>
-                                        </div>
-                                        {project.architecture && (
-                                            <div className="flex items-start gap-2 sm:gap-4">
-                                                <span className="w-20 flex-shrink-0 text-muted-foreground sm:w-24">
-                                                    Architecture
-                                                </span>
-                                                <span className="min-w-0 break-words font-mono text-xs text-foreground">
-                                                    {project.architecture.name}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {activeTab === "overview" && (
-                                        <ul className="space-y-3 text-[15px] leading-7 text-foreground/85">
-                                            {project.overview.map((desc, index) => (
-                                                <li key={index} className="flex items-start gap-3">
-                                                    <span
-                                                        className="mt-[0.65rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-muted-foreground/50"
-                                                        aria-hidden="true"
-                                                    />
-                                                    <span className="min-w-0 max-w-[70ch]">
-                                                        <InlineText text={desc} />
-                                                    </span>
-                                                </li>
+                                                    {tech}
+                                                </Badge>
                                             ))}
-                                        </ul>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                            Type
+                                        </span>
+                                        <span className="min-w-0 text-foreground">
+                                            Personal Project
+                                        </span>
+                                    </div>
+                                    {project.architecture && (
+                                        <div className="flex items-start gap-4">
+                                            <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                                Architecture
+                                            </span>
+                                            <span className="min-w-0 break-words font-mono text-xs text-foreground">
+                                                {project.architecture.name}
+                                            </span>
+                                        </div>
                                     )}
+                                </div>
 
-                                    {activeTab === "screenshots" && (
+                                {/* Tabs */}
+                                <div
+                                    ref={tabsRef}
+                                    data-project-tabs="true"
+                                    className="mb-5 flex flex-wrap items-center gap-2 border-b border-border/60 pb-1.5"
+                                    role="tablist"
+                                    aria-label="Project sections"
+                                >
+                                    {TAB_ITEMS.map((tab) => {
+                                        const isActive = activeTab === tab.id;
+                                        return (
+                                            <button
+                                                key={tab.id}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={isActive}
+                                                onClick={() => switchTab(tab.id)}
+                                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                                                    isActive
+                                                        ? "bg-secondary font-semibold text-foreground"
+                                                        : "text-muted-foreground hover:text-foreground"
+                                                }`}
+                                            >
+                                                <span>{tab.label}</span>
+                                                {tab.id === "screenshots" && screenshots.length > 0 && (
+                                                    <span className="font-mono text-[10px] text-muted-foreground/70">
+                                                        ({screenshots.length})
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Active tab content only — the identity block above is never repeated */}
+                                {activeTab === "overview" && (
+                                    <ul className="mb-4 ml-5 list-disc list-outside space-y-2.5 text-[14px] leading-relaxed text-foreground/90 marker:text-muted-foreground/60">
+                                        {project.overview.map((desc, index) => (
+                                            <li key={index}>
+                                                <InlineText text={desc} />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+
+                                {activeTab === "screenshots" && (
+                                    <div className="mb-8 min-w-0">
                                         <ScreenshotGallery
                                             screenshots={screenshots}
                                             note={project.screenshotNote}
                                         />
-                                    )}
+                                    </div>
+                                )}
 
-                                    {activeTab === "architecture" && project.architecture && (
+                                {activeTab === "architecture" && project.architecture && (
+                                    <div className="mb-8 min-w-0">
                                         <ArchitectureDiagram
                                             architecture={project.architecture}
                                             accent={project.accent || "bg-foreground"}
                                         />
-                                    )}
-
-                                    {activeTab === "caseStudy" && (
-                                        <ProjectCaseStudy caseStudy={project.caseStudy} />
-                                    )}
-
-                                    <div className="mt-8 flex flex-wrap gap-3 border-t border-border/50 pt-5">
-                                        {source && (
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                className="h-9 gap-2 rounded-md px-4 text-xs font-medium transition-colors hover:bg-secondary"
-                                            >
-                                                <a href={source} target="_blank" rel="noreferrer">
-                                                    <Github className="h-4 w-4" /> Source Code
-                                                </a>
-                                            </Button>
-                                        )}
-                                        {demo && (
-                                            <Button
-                                                asChild
-                                                variant="default"
-                                                className="h-9 gap-2 rounded-md px-4 text-xs font-medium transition-colors"
-                                            >
-                                                <a href={demo} target="_blank" rel="noreferrer">
-                                                    <ExternalLink className="h-4 w-4" /> {demoLabel}
-                                                </a>
-                                            </Button>
-                                        )}
                                     </div>
+                                )}
+
+                                {activeTab === "caseStudy" && (
+                                    <div className="mb-8 min-w-0">
+                                        <ProjectCaseStudy caseStudy={project.caseStudy} />
+                                    </div>
+                                )}
+
+                                <div className="flex w-full flex-wrap gap-3 border-t border-border/50 pt-4">
+                                    {source && (
+                                        <Button
+                                            asChild
+                                            variant="outline"
+                                            className="h-9 gap-2 rounded-md bg-background px-4 text-xs font-medium transition-colors hover:bg-secondary"
+                                        >
+                                            <a href={source} target="_blank" rel="noreferrer">
+                                                <Github className="h-4 w-4" /> Source Code
+                                            </a>
+                                        </Button>
+                                    )}
+                                    {demo && (
+                                        <Button
+                                            asChild
+                                            variant="default"
+                                            className="h-9 gap-2 rounded-md px-4 text-xs font-medium transition-colors"
+                                        >
+                                            <a href={demo} target="_blank" rel="noreferrer">
+                                                <ExternalLink className="h-4 w-4" /> {demoLabel}
+                                            </a>
+                                        </Button>
+                                    )}
                                 </div>
                             </div>
                         </div>

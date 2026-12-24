@@ -27,8 +27,8 @@ const EXPECTED_SCREENSHOTS = {
 };
 
 const EXPECTED_COVERS = {
-  lokakas: "https://assets.agprastyo.com/projects/lokakas/landing.png",
-  kinetiq: "https://assets.agprastyo.com/projects/kinetiq/desktop-hero-light.png",
+  lokakas: "https://assets.agprastyo.com/projects/lokakas/cover-hero.png",
+  kinetiq: "https://assets.agprastyo.com/projects/kinetiq/cover-hero-light.png",
 };
 
 const CASES = [
@@ -108,21 +108,24 @@ describe("shared project data", () => {
     }
   });
 
-  it("provides an R2 cover banner for every project modal", () => {
+  it("provides a dedicated R2 cover banner crop for every project modal", () => {
     for (const project of PROJECTS) {
       const cover = project.cover;
       assert.ok(cover, `${project.id} needs a cover image`);
       assert.equal(cover.src, EXPECTED_COVERS[project.id]);
       assert.match(cover.src, /^https:\/\/assets\.agprastyo\.com\/projects\//);
+      assert.ok(cover.src.endsWith(".png"));
       assert.ok(cover.alt.trim().length > 20);
-      assert.ok(
-        project.screenshots.some((shot) => shot.src === cover.src),
-        `${project.id} cover should match one of its R2 screenshots`
-      );
+      assert.ok(cover.position.trim().length > 2);
     }
 
+    const lokakasCover = getProject("lokakas").cover;
+    assert.match(lokakasCover.src, /lokakas\/cover-hero\.png$/);
+    assert.equal(lokakasCover.position, "left center");
+
     const kinetiqCover = getProject("kinetiq").cover;
-    assert.match(kinetiqCover.src, /desktop-hero-light\.png$/);
+    assert.match(kinetiqCover.src, /kinetiq\/cover-hero-light\.png$/);
+    assert.equal(kinetiqCover.position, "center");
   });
 
   it("points project actions at real sites with clear labels", () => {
@@ -309,14 +312,59 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(projectCard, /demoLabel/);
   });
 
-  it("renders the project modal full-screen with a sticky header and close button", () => {
+  it("restores the original centered modal geometry with the banner on top", () => {
     const projectCard = readRepoFile("src/components/ProjectCard.jsx");
 
     assert.match(projectCard, /createPortal/);
-    assert.match(projectCard, /h-\[100dvh\]/);
-    assert.match(projectCard, /sticky top-0/);
+    assert.match(projectCard, /fixed inset-0 z-\[100\] flex items-center justify-center/);
+    assert.match(projectCard, /max-w-3xl/);
+    assert.match(projectCard, /max-h-\[85vh\]/);
+    assert.match(projectCard, /overflow-y-auto/);
+    assert.match(projectCard, /rounded-xl/);
     assert.match(projectCard, /aria-label="Close project details"/);
     assert.match(projectCard, /data-project-modal-scroll/);
+    assert.match(projectCard, /h-32/);
+    assert.match(projectCard, /md:h-44/);
+    assert.match(projectCard, /object-cover/);
+    assert.match(projectCard, /objectPosition/);
+    assert.match(projectCard, /-mt-10/);
+    assert.match(projectCard, /md:-mt-12/);
+
+    assert.doesNotMatch(projectCard, /h-\[100dvh\]/);
+    assert.doesNotMatch(projectCard, /sticky top-0/);
+    assert.doesNotMatch(projectCard, /max-w-\[1180px\]/);
+    assert.doesNotMatch(projectCard, /max-w-5xl/);
+  });
+
+  it("renders a single identity block above the tabs and only the active tab content", () => {
+    const projectCard = readRepoFile("src/components/ProjectCard.jsx");
+
+    const bannerIndex = projectCard.indexOf("Header Cover Layer");
+    const identityIndex = projectCard.indexOf("Project identity");
+    const propertiesIndex = projectCard.indexOf("Properties Area");
+    const tabsIndex = projectCard.indexOf("data-project-tabs");
+    const overviewIndex = projectCard.indexOf('activeTab === "overview" &&');
+    const screenshotsIndex = projectCard.indexOf('activeTab === "screenshots" &&');
+    const architectureIndex = projectCard.indexOf('activeTab === "architecture" &&');
+    const caseStudyIndex = projectCard.indexOf('activeTab === "caseStudy" &&');
+
+    assert.ok(bannerIndex > -1 && identityIndex > bannerIndex);
+    assert.ok(propertiesIndex > identityIndex);
+    assert.ok(tabsIndex > propertiesIndex);
+    for (const index of [
+      overviewIndex,
+      screenshotsIndex,
+      architectureIndex,
+      caseStudyIndex,
+    ]) {
+      assert.ok(index > tabsIndex);
+    }
+
+    assert.equal((projectCard.match(/<ScreenshotGallery/g) || []).length, 1);
+    assert.equal((projectCard.match(/<ArchitectureDiagram/g) || []).length, 1);
+    assert.equal((projectCard.match(/<ProjectCaseStudy/g) || []).length, 1);
+    assert.match(projectCard, /project\.overview\.map/);
+    assert.doesNotMatch(projectCard, /project\.description/);
   });
 
   it("builds a draggable, swipeable gallery and a swipeable lightbox", () => {
@@ -337,6 +385,34 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(gallery, /Escape/);
     assert.match(gallery, /aria-label="Previous image"/);
     assert.match(gallery, /aria-label="Next image"/);
+
+    const carouselIndex = gallery.indexOf('aria-roledescription="carousel"');
+    const noteIndex = gallery.indexOf("{note &&");
+    assert.ok(carouselIndex > -1 && noteIndex > carouselIndex);
+    assert.doesNotMatch(
+      gallery,
+      /mb-3 rounded-lg border border-border\/60 bg-secondary\/30/
+    );
+  });
+
+  it("lets overview, system flow, and case-study text fill the modal column", () => {
+    for (const file of [
+      "src/components/ProjectCard.jsx",
+      "src/components/ProjectCaseStudy.jsx",
+      "src/components/ArchitectureDiagram.jsx",
+    ]) {
+      const source = readRepoFile(file);
+      assert.doesNotMatch(source, /max-w-\[(?:68|70|72)ch\]/, `${file} has a narrow text cap`);
+    }
+  });
+
+  it("lays out the architecture diagram for the narrower restored modal", () => {
+    const diagram = readRepoFile("src/components/ArchitectureDiagram.jsx");
+
+    assert.doesNotMatch(diagram, /lg:grid-cols-4/);
+    assert.doesNotMatch(diagram, /lg:grid-cols-5/);
+    assert.match(diagram, /grid-cols-1 min-\[420px\]:grid-cols-2/);
+    assert.match(diagram, /grid-cols-1 sm:grid-cols-2/);
   });
 
   it("renders the themed custom architecture diagram without Mermaid", () => {
@@ -359,7 +435,24 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(v2Tile, /MermaidDiagram/);
   });
 
-  it("removes numbered // section labels and widens the v1 content", () => {
+  it("keeps the home cover full-bleed edge-to-edge while centering the content column", () => {
+    const layout = readRepoFile("src/components/Layout.jsx");
+    const home = readRepoFile("src/components/Home.jsx");
+
+    assert.doesNotMatch(layout, /max-w-5xl/);
+    assert.match(layout, /w-full min-h-full/);
+
+    const coverIndex = home.indexOf("Notion Cover Header");
+    const contentIndex = home.indexOf("Content Container");
+    assert.ok(coverIndex > -1 && contentIndex > coverIndex);
+    assert.match(home, /max-w-5xl w-full mx-auto/);
+    assert.ok(
+      home.indexOf("max-w-5xl") > coverIndex,
+      "the cover header must not sit inside the max-w-5xl content wrapper"
+    );
+  });
+
+  it("removes numbered // section labels and centers the v1 content", () => {
     const home = readRepoFile("src/components/Home.jsx");
     assert.doesNotMatch(home, /\/\/\s*0[123]\s*(about|projects|contact)/i);
     assert.doesNotMatch(home, /"\/\/ 0[123]/);

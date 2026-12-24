@@ -21,8 +21,8 @@ const Layout = () => {
             {/* Main Content Area */}
             <main id="main-scroll-area" className="w-full flex-1 flex justify-center relative">
                 
-                {/* Content bounded wrapper */}
-                <div className="w-full max-w-5xl min-h-full">
+                {/* Full-width wrapper so page covers can go edge-to-edge; pages center their own content */}
+                <div className="w-full min-h-full">
                     <div className="pb-24">
                         <Outlet />
                     </div>

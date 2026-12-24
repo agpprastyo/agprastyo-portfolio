@@ -212,12 +212,6 @@ const ScreenshotGallery = ({ screenshots = [], note = null }) => {
 
     return (
         <div className="min-w-0">
-            {note && (
-                <p className="mb-3 rounded-lg border border-border/60 bg-secondary/30 px-3.5 py-2.5 text-[12px] leading-relaxed text-muted-foreground">
-                    {note}
-                </p>
-            )}
-
             <div className="overflow-hidden rounded-xl border border-border/60 bg-secondary/20">
                 <div
                     ref={trackRef}
@@ -319,12 +313,19 @@ const ScreenshotGallery = ({ screenshots = [], note = null }) => {
                 </div>
             </div>
 
-            <p
-                className="mt-3 min-h-[2.5rem] text-center text-[12px] leading-relaxed text-muted-foreground"
-                aria-live="polite"
-            >
-                {screenshots[activeIndex]?.caption}
-            </p>
+            <div className="mt-3 space-y-1.5 text-center">
+                <p
+                    className="min-h-[1.25rem] text-[12px] leading-relaxed text-foreground/80"
+                    aria-live="polite"
+                >
+                    {screenshots[activeIndex]?.caption}
+                </p>
+                {note && (
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        {note}
+                    </p>
+                )}
+            </div>
 
             {lightboxShot &&
                 typeof document !== "undefined" &&

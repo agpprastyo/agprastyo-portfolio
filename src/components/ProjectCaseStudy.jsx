@@ -12,7 +12,7 @@ const ProjectCaseStudy = ({ caseStudy }) => {
     return (
         <div className="min-w-0 space-y-9">
             {caseStudy.lead && (
-                <p className="max-w-[70ch] text-[16px] leading-8 text-foreground/85 sm:text-[17px]">
+                <p className="text-[16px] leading-8 text-foreground/85 sm:text-[17px]">
                     <InlineText
                         text={caseStudy.lead}
                         strongClassName={strongClass}
@@ -35,7 +35,7 @@ const ProjectCaseStudy = ({ caseStudy }) => {
                     </div>
 
                     {section.intro && (
-                        <p className="mb-4 max-w-[68ch] text-[15px] leading-7 text-muted-foreground">
+                        <p className="mb-4 text-[15px] leading-7 text-muted-foreground">
                             <InlineText
                                 text={section.intro}
                                 strongClassName={strongClass}
@@ -49,7 +49,7 @@ const ProjectCaseStudy = ({ caseStudy }) => {
                             {section.paragraphs.map((paragraph, index) => (
                                 <p
                                     key={index}
-                                    className="max-w-[70ch] text-[15px] leading-7 text-foreground/85"
+                                    className="text-[15px] leading-7 text-foreground/85"
                                 >
                                     <InlineText
                                         text={paragraph}
@@ -78,7 +78,7 @@ const ProjectCaseStudy = ({ caseStudy }) => {
                                             </span>
                                         )}
                                     </div>
-                                    <p className="mt-2 max-w-[72ch] text-[14px] leading-7 text-foreground/80">
+                                    <p className="mt-2 text-[14px] leading-7 text-foreground/80">
                                         <InlineText
                                             text={decision.body}
                                             strongClassName={strongClass}
@@ -106,7 +106,7 @@ const ProjectCaseStudy = ({ caseStudy }) => {
                                             className="mt-[0.65rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-muted-foreground/50"
                                             aria-hidden="true"
                                         />
-                                        <span className="min-w-0 max-w-[72ch] text-[14px] leading-7 text-foreground/85">
+                                        <span className="min-w-0 text-[14px] leading-7 text-foreground/85">
                                             <InlineText
                                                 text={text}
                                                 strongClassName={strongClass}
