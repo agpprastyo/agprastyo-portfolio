@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Badge } from "./ui/badge";
 import { Download, Eye, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap, ChevronDown } from 'lucide-react';
 import { Button } from "./ui/button";
@@ -10,6 +10,106 @@ const categoryIcons = {
     "DevOps & Cloud": Cloud,
     "Practices & Testing": CheckCircle2,
     "Frontend": Layout,
+};
+
+const SkillBadge = ({ name, desc }) => {
+    const badgeRef = useRef(null);
+    const tooltipRef = useRef(null);
+    const tooltipId = useId();
+    const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+    const [tooltipPosition, setTooltipPosition] = useState({
+        left: 0,
+        top: 0,
+        arrowLeft: 0,
+        placement: "top",
+    });
+
+    useLayoutEffect(() => {
+        if (!isTooltipOpen) return undefined;
+
+        const updatePosition = () => {
+            const badge = badgeRef.current;
+            const tooltip = tooltipRef.current;
+            if (!badge || !tooltip) return;
+
+            const badgeRect = badge.getBoundingClientRect();
+            const tooltipWidth = tooltip.offsetWidth;
+            const tooltipHeight = tooltip.offsetHeight;
+            const viewportWidth = window.innerWidth;
+            const gutter = 12;
+            const gap = 8;
+            const badgeCenter = badgeRect.left + badgeRect.width / 2;
+            const idealLeft = badgeCenter - tooltipWidth / 2;
+            const clampedLeft = Math.max(
+                gutter,
+                Math.min(idealLeft, viewportWidth - gutter - tooltipWidth)
+            );
+            const placement =
+                badgeRect.top - tooltipHeight - gap >= gutter ? "top" : "bottom";
+            const top =
+                placement === "top"
+                    ? badgeRect.top - tooltipHeight - gap
+                    : badgeRect.bottom + gap;
+            const arrowLeft = Math.max(
+                14,
+                Math.min(badgeCenter - clampedLeft, tooltipWidth - 14)
+            );
+
+            setTooltipPosition({
+                left: clampedLeft - badgeRect.left,
+                top: top - badgeRect.top,
+                arrowLeft,
+                placement,
+            });
+        };
+
+        updatePosition();
+        window.addEventListener("resize", updatePosition);
+        window.addEventListener("scroll", updatePosition, true);
+        return () => {
+            window.removeEventListener("resize", updatePosition);
+            window.removeEventListener("scroll", updatePosition, true);
+        };
+    }, [isTooltipOpen]);
+
+    return (
+        <div
+            ref={badgeRef}
+            data-skill-badge="true"
+            className="group/tip relative rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            tabIndex={0}
+            aria-describedby={tooltipId}
+            onMouseEnter={() => setIsTooltipOpen(true)}
+            onMouseLeave={() => setIsTooltipOpen(false)}
+            onFocus={() => setIsTooltipOpen(true)}
+            onBlur={() => setIsTooltipOpen(false)}
+        >
+            <Badge
+                variant="outline"
+                className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
+            >
+                {name}
+            </Badge>
+            <span
+                ref={tooltipRef}
+                id={tooltipId}
+                role="tooltip"
+                style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
+                className={`pointer-events-none absolute z-[120] w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal text-left px-3 py-2 text-[12px] font-medium leading-snug text-primary-foreground bg-foreground rounded-md shadow-lg border border-background/10 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100 ${isTooltipOpen ? "opacity-100" : "opacity-0"}`}
+            >
+                {desc}
+                <span
+                    aria-hidden="true"
+                    style={{ left: tooltipPosition.arrowLeft }}
+                    className={`absolute -translate-x-1/2 border-[6px] border-transparent ${
+                        tooltipPosition.placement === "top"
+                            ? "top-full border-t-foreground"
+                            : "bottom-full border-b-foreground"
+                    }`}
+                />
+            </span>
+        </div>
+    );
 };
 
 const About = () => {
@@ -294,19 +394,7 @@ const About = () => {
                 <div className="bg-secondary/20 rounded-md p-5 border border-border/40 min-h-[140px] shadow-sm">
                     <div className="flex flex-wrap gap-2.5">
                         {aboutData.skills.find(g => g.category === activeSkillGroup)?.items.map(skill => (
-                            <div key={skill.name} className="group/tip relative">
-                                <Badge
-                                    variant="outline"
-                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
-                                >
-                                    {skill.name}
-                                </Badge>
-                                {/* Tooltip */}
-                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden max-w-[min(16rem,calc(100vw-2rem))] whitespace-normal text-center px-2.5 py-1.5 text-[11px] font-medium text-primary-foreground bg-foreground rounded-md shadow-lg group-hover/tip:block z-50">
-                                    {skill.desc}
-                                    <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground"></span>
-                                </span>
-                            </div>
+                            <SkillBadge key={skill.name} name={skill.name} desc={skill.desc} />
                         ))}
                     </div>
                 </div>
