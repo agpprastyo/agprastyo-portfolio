@@ -19,16 +19,64 @@ const EXPECTED_SCREENSHOTS = {
     "https://assets.agprastyo.com/projects/lokakas/dashboard.png",
   ],
   kinetiq: [
+    "https://assets.agprastyo.com/projects/kinetiq/desktop-hero-light.png",
     "https://assets.agprastyo.com/projects/kinetiq/desktop-hero-dark.png",
     "https://assets.agprastyo.com/projects/kinetiq/card-dark-1440.png",
     "https://assets.agprastyo.com/projects/kinetiq/list-dark-1440.png",
   ],
 };
 
+const EXPECTED_COVERS = {
+  lokakas: "https://assets.agprastyo.com/projects/lokakas/landing.png",
+  kinetiq: "https://assets.agprastyo.com/projects/kinetiq/desktop-hero-light.png",
+};
+
 const CASES = [
-  ["lokakas", ["cloudflare workers", "hono", "better auth", "d1", "kv", "r2", "ordersyncdo", "durable objects", "midtrans", "qris", "esc/pos"]],
-  ["kinetiq", ["go fiber", "redis streams", "xreadgroup", "consumer", "postgresql", "timescaledb", "sveltekit 5", "hmac", "webhook"]],
+  [
+    "lokakas",
+    [
+      "cloudflare workers",
+      "hono",
+      "better auth",
+      "d1",
+      "kv",
+      "r2",
+      "ordersyncdo",
+      "durable object",
+      "midtrans",
+      "qris",
+      "esc/pos",
+    ],
+  ],
+  [
+    "kinetiq",
+    [
+      "go fiber",
+      "redis streams",
+      "xreadgroup",
+      "consumer",
+      "postgresql",
+      "timescaledb",
+      "sveltekit 5",
+      "hmac",
+      "webhook",
+    ],
+  ],
 ];
+
+const serializeArchitecture = (architecture) =>
+  [
+    architecture.name,
+    architecture.description,
+    ...(architecture.layers || []).flatMap((layer) => [
+      layer.title,
+      ...(layer.nodes || []).flatMap((node) => [node.title, node.detail]),
+    ]),
+    ...(architecture.links || []).map((link) => link.label),
+    ...(architecture.steps || []),
+  ]
+    .join(" ")
+    .toLowerCase();
 
 describe("shared project data", () => {
   it("exposes both projects with unique ids and expected slugs", () => {
@@ -60,6 +108,33 @@ describe("shared project data", () => {
     }
   });
 
+  it("provides an R2 cover banner for every project modal", () => {
+    for (const project of PROJECTS) {
+      const cover = project.cover;
+      assert.ok(cover, `${project.id} needs a cover image`);
+      assert.equal(cover.src, EXPECTED_COVERS[project.id]);
+      assert.match(cover.src, /^https:\/\/assets\.agprastyo\.com\/projects\//);
+      assert.ok(cover.alt.trim().length > 20);
+      assert.ok(
+        project.screenshots.some((shot) => shot.src === cover.src),
+        `${project.id} cover should match one of its R2 screenshots`
+      );
+    }
+
+    const kinetiqCover = getProject("kinetiq").cover;
+    assert.match(kinetiqCover.src, /desktop-hero-light\.png$/);
+  });
+
+  it("points project actions at real sites with clear labels", () => {
+    const lokakas = getProject("lokakas");
+    assert.equal(lokakas.demoUrl, "https://kasir.agprastyo.com");
+    assert.equal(lokakas.demoLabel, "Live Demo");
+
+    const kinetiq = getProject("kinetiq");
+    assert.equal(kinetiq.demoUrl, "https://kinetiq.agprastyo.com");
+    assert.equal(kinetiq.demoLabel, "Visit site");
+  });
+
   it("labels demo/seed screenshots honestly instead of claiming production metrics", () => {
     const lokakas = getProject("lokakas");
     const kinetiq = getProject("kinetiq");
@@ -79,55 +154,88 @@ describe("shared project data", () => {
     assert.match(kinetiqNote, /not production/);
   });
 
-  it("includes the required architecture diagram nodes for each project", () => {
+  it("describes both systems with structured, theme-neutral architecture layers", () => {
     for (const [projectId, tokens] of CASES) {
       const project = getProject(projectId);
-      assert.ok(project.architecture?.mermaid, `${projectId} needs a Mermaid diagram`);
-      assert.match(project.architecture.mermaid, /^flowchart /);
-      const chart = project.architecture.mermaid.toLowerCase();
+      const architecture = project.architecture;
+
+      assert.ok(architecture, `${projectId} needs an architecture diagram`);
+      assert.equal(
+        "mermaid" in architecture,
+        false,
+        `${projectId} should use structured layers instead of Mermaid strings`
+      );
+
+      const serialized = serializeArchitecture(architecture);
       for (const token of tokens) {
         assert.ok(
-          chart.includes(token),
+          serialized.includes(token),
           `${projectId} diagram should mention "${token}"`
         );
       }
-      assert.ok(project.architecture.name.trim().length > 10);
-      assert.ok(project.architecture.description.trim().length > 40);
-      assert.ok(project.architecture.steps.length >= 4);
-      for (const step of project.architecture.steps) {
+
+      assert.ok(architecture.name.trim().length > 10);
+      assert.ok(architecture.description.trim().length > 40);
+      assert.ok(architecture.layers.length >= 3, `${projectId} needs at least three layers`);
+      assert.equal(
+        architecture.links.length,
+        architecture.layers.length - 1,
+        `${projectId} should label each connection between layers`
+      );
+      assert.ok(architecture.steps.length >= 4);
+      for (const step of architecture.steps) {
         assert.ok(typeof step === "string" && step.trim().length > 5);
+      }
+
+      for (const layer of architecture.layers) {
+        assert.ok(layer.id && layer.title);
+        assert.ok(layer.nodes.length >= 2, `${projectId}/${layer.id} needs nodes`);
+        for (const node of layer.nodes) {
+          assert.ok(node.title.trim().length > 1);
+          assert.ok(node.detail.trim().length > 2);
+        }
       }
     }
 
-    const lokakasChart = getProject("lokakas").architecture.mermaid;
-    assert.match(lokakasChart, /Client \/ POS Device/);
-    assert.match(lokakasChart, /Cloudflare Workers/);
-    assert.match(lokakasChart, /OrderSyncDO/);
-
-    const kinetiqChart = getProject("kinetiq").architecture.mermaid;
-    assert.match(kinetiqChart, /Batch Consumer/);
-    assert.match(kinetiqChart, /SvelteKit 5 Dashboard/);
-    assert.match(kinetiqChart, /HMAC Webhooks/);
+    const kinetiqLayers = getProject("kinetiq").architecture.layers.map(
+      (layer) => layer.id
+    );
+    assert.deepEqual(kinetiqLayers, [
+      "clients",
+      "ingest",
+      "stream",
+      "storage",
+      "outbound",
+    ]);
   });
 
-  it("documents decisions, trade-offs, build notes, edge cases, security, and reliability", () => {
+  it("rewrites case studies in plain language with short, scannable sections", () => {
     for (const project of PROJECTS) {
       const sections = project.caseStudy?.sections || [];
       assert.ok(project.caseStudy?.lead?.trim().length > 80);
       assert.deepEqual(
         sections.map((section) => section.id),
-        ["decisions", "build", "edges", "security", "reliability"]
+        ["problem", "decisions", "build", "edge-cases", "results"]
       );
 
-      const decisions = sections[0].decisions || [];
-      assert.ok(decisions.length >= 5, "case study needs architecture decisions");
-      for (const decision of decisions) {
+      for (const section of sections) {
+        assert.ok(section.title.trim().length > 3);
+      }
+
+      const [problem, decisions, build, edgeCases, results] = sections;
+      assert.ok(problem.paragraphs.length >= 2);
+      for (const paragraph of problem.paragraphs) {
+        assert.ok(paragraph.trim().length > 60);
+      }
+
+      assert.ok(decisions.decisions.length >= 5, "case study needs key decisions");
+      for (const decision of decisions.decisions) {
         assert.ok(decision.title.trim().length > 10);
         assert.ok(decision.tradeoff.trim().length > 5);
         assert.ok(decision.body.trim().length > 80);
       }
 
-      for (const section of sections.slice(1)) {
+      for (const section of [build, edgeCases, results]) {
         assert.ok(
           Array.isArray(section.bullets) && section.bullets.length >= 4,
           `${project.id}/${section.id} needs at least four notes`
@@ -145,6 +253,7 @@ describe("shared project data", () => {
     assert.ok(!serialized.includes("dealls"), "project data must not mention internal employer details");
     assert.ok(!serialized.includes("kirimkarya"));
     assert.ok(!serialized.includes("single-port"));
+    assert.ok(!serialized.includes("/src/"));
 
     const lokakasText = JSON.stringify(getProject("lokakas")).toLowerCase();
     assert.match(lokakasText, /idempotenc/);
@@ -187,12 +296,85 @@ describe("v1 stays on shared project data and renderers", () => {
     }
   });
 
-  it("uses the shared gallery and case-study renderers in v1", () => {
+  it("uses the shared gallery, custom architecture diagram, and case-study renderers in v1", () => {
     const projectCard = readRepoFile("src/components/ProjectCard.jsx");
 
     assert.match(projectCard, /ScreenshotGallery/);
     assert.match(projectCard, /ProjectCaseStudy/);
+    assert.match(projectCard, /ArchitectureDiagram/);
+    assert.doesNotMatch(projectCard, /MermaidDiagram/);
     assert.match(projectCard, /screenshots/);
     assert.match(projectCard, /caseStudy/);
+    assert.match(projectCard, /coverSrc/);
+    assert.match(projectCard, /demoLabel/);
+  });
+
+  it("renders the project modal full-screen with a sticky header and close button", () => {
+    const projectCard = readRepoFile("src/components/ProjectCard.jsx");
+
+    assert.match(projectCard, /createPortal/);
+    assert.match(projectCard, /h-\[100dvh\]/);
+    assert.match(projectCard, /sticky top-0/);
+    assert.match(projectCard, /aria-label="Close project details"/);
+    assert.match(projectCard, /data-project-modal-scroll/);
+  });
+
+  it("builds a draggable, swipeable gallery and a swipeable lightbox", () => {
+    const gallery = readRepoFile("src/components/ScreenshotGallery.jsx");
+
+    assert.match(gallery, /scrollSnapType/);
+    assert.match(gallery, /snap-center/);
+    assert.match(gallery, /touch-pan-x/);
+    assert.match(gallery, /cursor-grab/);
+    assert.match(gallery, /onPointerDown/);
+    assert.match(gallery, /onPointerMove/);
+    assert.match(gallery, /aria-label="Previous screenshot"/);
+    assert.match(gallery, /aria-label="Next screenshot"/);
+    assert.match(gallery, /createPortal/);
+    assert.match(gallery, /data-screenshot-lightbox/);
+    assert.match(gallery, /ArrowLeft/);
+    assert.match(gallery, /ArrowRight/);
+    assert.match(gallery, /Escape/);
+    assert.match(gallery, /aria-label="Previous image"/);
+    assert.match(gallery, /aria-label="Next image"/);
+  });
+
+  it("renders the themed custom architecture diagram without Mermaid", () => {
+    const diagram = readRepoFile("src/components/ArchitectureDiagram.jsx");
+
+    assert.doesNotMatch(diagram, /mermaid/i);
+    assert.match(diagram, /layers/);
+    assert.match(diagram, /links/);
+    assert.match(diagram, /steps/);
+    assert.match(diagram, /bg-background/);
+    assert.match(diagram, /text-foreground/);
+    assert.match(diagram, /border-border/);
+    assert.match(diagram, /min-w-0/);
+  });
+
+  it("keeps the v2 Mermaid renderer intact for the v2 dashboard", () => {
+    const mermaid = readRepoFile("src/components/MermaidDiagram.jsx");
+    assert.match(mermaid, /mermaid/i);
+    const v2Tile = readRepoFile("src/v2/components/ArchitectureTile.jsx");
+    assert.match(v2Tile, /MermaidDiagram/);
+  });
+
+  it("removes numbered // section labels and widens the v1 content", () => {
+    const home = readRepoFile("src/components/Home.jsx");
+    assert.doesNotMatch(home, /\/\/\s*0[123]\s*(about|projects|contact)/i);
+    assert.doesNotMatch(home, /"\/\/ 0[123]/);
+    assert.match(home, /max-w-5xl/);
+  });
+
+  it("offers separate View and Download resume actions", () => {
+    const about = readRepoFile("src/components/About.jsx");
+    assert.match(about, /View Resume/);
+    assert.match(about, /Download Resume/);
+    assert.match(about, /\/api\/resume/);
+    assert.match(about, /download=\{resumeFilename\}/);
+    assert.match(
+      about,
+      /https:\/\/assets\.agprastyo\.com\/Agung_Prasetyo_Backend_Engineer_Resume\.pdf/
+    );
   });
 });

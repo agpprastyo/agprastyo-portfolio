@@ -1,88 +1,88 @@
 import InlineText from "./InlineText";
 
-const ProjectCaseStudy = ({ caseStudy, theme = "light" }) => {
+const strongClass = "font-semibold text-foreground";
+const codeClass =
+    "rounded bg-secondary px-1 py-0.5 font-mono text-[0.9em] text-foreground";
+
+const ProjectCaseStudy = ({ caseStudy }) => {
     if (!caseStudy) return null;
 
-    const dark = theme === "dark";
-    const sectionClass = dark
-        ? "space-y-2.5 border border-zinc-800 bg-black/30 p-2.5"
-        : "space-y-3 rounded-lg border border-border/60 bg-secondary/20 p-4";
-    const headingClass = dark
-        ? "font-mono text-[10px] font-black uppercase tracking-wider text-[#a3e635]"
-        : "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
-    const decisionClass = dark
-        ? "space-y-1.5 border border-zinc-800 bg-[#101014] p-2.5"
-        : "space-y-1.5 rounded-md border border-border/60 bg-background/70 p-3";
-    const decisionTitleClass = dark
-        ? "font-mono text-[11px] font-bold leading-snug text-zinc-100"
-        : "text-sm font-semibold leading-snug text-foreground";
-    const tradeoffClass = dark
-        ? "inline-block border border-[#f43f5e]/60 bg-[#f43f5e]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-[#fb7185]"
-        : "inline-block rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400";
-    const bodyClass = dark
-        ? "font-sans text-[11px] leading-relaxed text-zinc-400"
-        : "text-[13px] leading-relaxed text-muted-foreground";
-    const listTextClass = dark
-        ? "min-w-0 font-sans text-[11px] leading-relaxed text-zinc-300"
-        : "min-w-0 text-[13px] leading-relaxed text-foreground/90";
-    const bulletClass = dark
-        ? "mt-0.5 flex-shrink-0 font-mono text-[10px] font-bold text-[#a3e635]"
-        : "mt-0.5 flex-shrink-0 text-muted-foreground";
+    const sections = caseStudy.sections || [];
 
     return (
-        <div className={`min-w-0 ${dark ? "space-y-3 font-mono" : "space-y-4"}`}>
+        <div className="min-w-0 space-y-9">
             {caseStudy.lead && (
-                <p className={dark ? "font-sans text-xs leading-relaxed text-zinc-300" : "text-sm leading-relaxed text-foreground/90"}>
+                <p className="max-w-[70ch] text-[16px] leading-8 text-foreground/85 sm:text-[17px]">
                     <InlineText
                         text={caseStudy.lead}
-                        strongClassName={dark ? "font-semibold text-white" : "font-semibold text-foreground"}
-                        codeClassName={
-                            dark
-                                ? "bg-zinc-900 px-1 py-0.5 font-mono text-[0.9em] text-[#a3e635]"
-                                : "rounded bg-secondary/80 px-1 py-0.5 font-mono text-[0.9em] text-foreground"
-                        }
+                        strongClassName={strongClass}
+                        codeClassName={codeClass}
                     />
                 </p>
             )}
 
-            {caseStudy.sections?.map((section) => (
-                <section key={section.id} className={sectionClass}>
-                    <h3 className={headingClass}>{section.title}</h3>
+            {sections.map((section) => (
+                <section
+                    key={section.id}
+                    data-case-study-section={section.id}
+                    className="min-w-0"
+                >
+                    <div className="mb-4 flex items-center gap-3">
+                        <h3 className="text-xl font-semibold tracking-tight text-foreground">
+                            {section.title}
+                        </h3>
+                        <span className="h-px flex-1 bg-border/60" aria-hidden="true" />
+                    </div>
+
                     {section.intro && (
-                        <p className={bodyClass}>
+                        <p className="mb-4 max-w-[68ch] text-[15px] leading-7 text-muted-foreground">
                             <InlineText
                                 text={section.intro}
-                                strongClassName={dark ? "font-semibold text-white" : "font-semibold text-foreground"}
-                                codeClassName={
-                                    dark
-                                        ? "bg-zinc-900 px-1 py-0.5 font-mono text-[0.9em] text-[#a3e635]"
-                                        : "rounded bg-secondary/80 px-1 py-0.5 font-mono text-[0.9em] text-foreground"
-                                }
+                                strongClassName={strongClass}
+                                codeClassName={codeClass}
                             />
                         </p>
                     )}
 
+                    {section.paragraphs?.length > 0 && (
+                        <div className="space-y-4">
+                            {section.paragraphs.map((paragraph, index) => (
+                                <p
+                                    key={index}
+                                    className="max-w-[70ch] text-[15px] leading-7 text-foreground/85"
+                                >
+                                    <InlineText
+                                        text={paragraph}
+                                        strongClassName={strongClass}
+                                        codeClassName={codeClass}
+                                    />
+                                </p>
+                            ))}
+                        </div>
+                    )}
+
                     {section.decisions?.length > 0 && (
-                        <div className={dark ? "grid gap-2" : "grid gap-2.5 sm:grid-cols-2"}>
+                        <div className="space-y-3">
                             {section.decisions.map((decision) => (
-                                <article key={decision.title} className={decisionClass}>
-                                    <div className="flex flex-wrap items-start justify-between gap-1.5">
-                                        <h4 className={decisionTitleClass}>{decision.title}</h4>
+                                <article
+                                    key={decision.title}
+                                    className="rounded-xl border border-border/60 bg-secondary/20 p-4 sm:p-5"
+                                >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <h4 className="text-[15px] font-semibold leading-snug text-foreground">
+                                            {decision.title}
+                                        </h4>
                                         {decision.tradeoff && (
-                                            <span className={tradeoffClass}>
+                                            <span className="inline-flex items-center rounded-md border border-border/60 bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
                                                 Trade-off: {decision.tradeoff}
                                             </span>
                                         )}
                                     </div>
-                                    <p className={bodyClass}>
+                                    <p className="mt-2 max-w-[72ch] text-[14px] leading-7 text-foreground/80">
                                         <InlineText
                                             text={decision.body}
-                                            strongClassName={dark ? "font-semibold text-white" : "font-semibold text-foreground"}
-                                            codeClassName={
-                                                dark
-                                                    ? "bg-zinc-900 px-1 py-0.5 font-mono text-[0.9em] text-[#a3e635]"
-                                                    : "rounded bg-secondary/80 px-1 py-0.5 font-mono text-[0.9em] text-foreground"
-                                            }
+                                            strongClassName={strongClass}
+                                            codeClassName={codeClass}
                                         />
                                     </p>
                                 </article>
@@ -91,27 +91,26 @@ const ProjectCaseStudy = ({ caseStudy, theme = "light" }) => {
                     )}
 
                     {section.bullets?.length > 0 && (
-                        <ul className={dark ? "space-y-1.5" : "space-y-2"}>
+                        <ul className="space-y-3">
                             {section.bullets.map((bullet, index) => {
                                 const text =
                                     typeof bullet === "string"
                                         ? bullet
-                                        : `**${bullet.label}:** ${bullet.text}`;
+                                        : bullet.label
+                                            ? `**${bullet.label}:** ${bullet.text}`
+                                            : bullet.text;
 
                                 return (
-                                    <li key={index} className="flex items-start gap-2">
-                                        <span className={bulletClass} aria-hidden="true">
-                                            {dark ? ">" : "•"}
-                                        </span>
-                                        <span className={listTextClass}>
+                                    <li key={index} className="flex items-start gap-3">
+                                        <span
+                                            className="mt-[0.65rem] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-muted-foreground/50"
+                                            aria-hidden="true"
+                                        />
+                                        <span className="min-w-0 max-w-[72ch] text-[14px] leading-7 text-foreground/85">
                                             <InlineText
                                                 text={text}
-                                                strongClassName={dark ? "font-bold text-zinc-100" : "font-semibold text-foreground"}
-                                                codeClassName={
-                                                    dark
-                                                        ? "bg-zinc-900 px-1 py-0.5 font-mono text-[0.9em] text-[#a3e635]"
-                                                        : "rounded bg-secondary/80 px-1 py-0.5 font-mono text-[0.9em] text-foreground"
-                                                }
+                                                strongClassName={strongClass}
+                                                codeClassName={codeClass}
                                             />
                                         </span>
                                     </li>
@@ -119,20 +118,6 @@ const ProjectCaseStudy = ({ caseStudy, theme = "light" }) => {
                             })}
                         </ul>
                     )}
-
-                    {section.paragraphs?.map((paragraph, index) => (
-                        <p key={index} className={bodyClass}>
-                            <InlineText
-                                text={paragraph}
-                                strongClassName={dark ? "font-semibold text-white" : "font-semibold text-foreground"}
-                                codeClassName={
-                                    dark
-                                        ? "bg-zinc-900 px-1 py-0.5 font-mono text-[0.9em] text-[#a3e635]"
-                                        : "rounded bg-secondary/80 px-1 py-0.5 font-mono text-[0.9em] text-foreground"
-                                }
-                            />
-                        </p>
-                    ))}
                 </section>
             ))}
         </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge } from "./ui/badge";
-import { Download, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap } from 'lucide-react';
+import { Download, Eye, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap } from 'lucide-react';
 import { Button } from "./ui/button";
 
 const categoryIcons = {
@@ -14,6 +14,8 @@ const categoryIcons = {
 
 const About = () => {
     const resumeUrl = "https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf";
+    const resumeDownloadUrl = "/api/resume";
+    const resumeFilename = "Agung_Prasetyo_Backend_Engineer_Resume.pdf";
 
     const aboutData = {
         summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js / TypeScript** microservices. Previously delivered production features across distributed services at Dealls, owning the full lifecycle from API design and PostgreSQL/MongoDB optimization to Redis caching, automated testing (Testcontainers, mockgen), and Helm/ArgoCD deployment. Experienced in building resilient RESTful APIs, WebSockets, and tiered rate limiting, with **Claude Code** integrated into daily agentic development workflows.",
@@ -134,13 +136,30 @@ const About = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center group mb-4">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 className="text-3xl font-bold text-foreground">About Me</h2>
-                <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="transition-opacity">
-                    <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 border border-border/40">
-                        <Download className="w-4 h-4" /> Download Resume
+                <div className="flex items-center gap-2">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="gap-2 text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 border border-border/40"
+                    >
+                        <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
+                            <Eye className="w-4 h-4" /> View Resume
+                        </a>
                     </Button>
-                </a>
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 border-border/60 bg-background hover:bg-secondary"
+                    >
+                        <a href={resumeDownloadUrl} download={resumeFilename}>
+                            <Download className="w-4 h-4" /> Download Resume
+                        </a>
+                    </Button>
+                </div>
             </div>
 
             {/* Notion-style Callout containing summary */}

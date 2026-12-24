@@ -78,12 +78,12 @@ const Home = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                     <span>SYS_ONLINE</span>
                     <span className="text-border">|</span>
-                    <span>v2.4-notion</span>
+                    <span>v1.0</span>
                 </div>
             </div>
 
             {/* Content Container */}
-            <div className="max-w-3xl w-full mx-auto px-6 md:px-12 pb-24 relative -mt-14 md:-mt-16">
+            <div className="max-w-5xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-24 relative -mt-14 md:-mt-16">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
                 <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-8 gap-6">
@@ -215,21 +215,18 @@ const Home = () => {
                 {/* Page Sections */}
                 <div className="space-y-16">
                     <RevealSection id="about">
-                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 01 About"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <About />
                         </Suspense>
                     </RevealSection>
 
                     <RevealSection id="projects">
-                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 02 Projects"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <Projects />
                         </Suspense>
                     </RevealSection>
 
                     <RevealSection id="contact">
-                        <div className="font-mono text-[11px] text-muted-foreground/50 mb-3 tracking-widest uppercase select-none">{"// 03 Contact"}</div>
                         <Suspense fallback={<SectionFallback />}>
                             <Contact />
                         </Suspense>

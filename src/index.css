@@ -108,43 +108,6 @@
     background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Responsive Mermaid diagrams (v1 modal): readable natural size with contained horizontal scroll */
-.mermaid-scroll {
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: #3f3f46 transparent;
-}
-
-.mermaid-scroll::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-
-.mermaid-scroll::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.mermaid-scroll::-webkit-scrollbar-thumb {
-    background: #3f3f46;
-    border: 0;
-    border-radius: 999px;
-}
-
-.mermaid-scroll::-webkit-scrollbar-thumb:hover {
-    background: #52525b;
-}
-
-.mermaid-scroll .mermaid-svg {
-    min-width: 0;
-}
-
-.mermaid-scroll .mermaid-svg svg {
-    display: block;
-    max-width: none !important;
-    height: auto !important;
-    width: max(100%, min(var(--mermaid-natural-width, 800px), 800px));
-}
-
 /* Font Switcher Classes */
 .font-serif {
     font-family: Georgia, 'Times New Roman', Times, serif !important;

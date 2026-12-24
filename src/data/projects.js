@@ -1,95 +1,5 @@
 const ASSET_BASE = "https://assets.agprastyo.com/projects";
 
-const LOKAKAS_MERMAID = `flowchart TB
-    subgraph Client["Client / POS Device"]
-        direction LR
-        SPA["Cashier SPA<br/>React 19 + TanStack"]
-        OUTBOX[("Offline Outbox<br/>IndexedDB cash-only")]
-        PRINTER["ESC/POS Printer<br/>Network / Web Bluetooth"]
-    end
-
-    subgraph Edge["Cloudflare Workers — Hono API"]
-        direction LR
-        API["Hono API<br/>Zod + Drizzle"]
-        AUTH["Better Auth RBAC<br/>Cookie + Bearer sessions"]
-        DO["OrderSyncDO<br/>Durable Objects · WebSocket Hibernation"]
-        CRON["Cron Trigger<br/>Backups + cleanup"]
-    end
-
-    subgraph Data["Cloudflare Storage"]
-        direction LR
-        D1[("D1<br/>SQLite relational")]
-        KV[("KV<br/>Cache + state")]
-        R2[("R2<br/>Assets + encrypted backups")]
-    end
-
-    subgraph External["External Payments"]
-        direction LR
-        MIDTRANS["Midtrans QRIS<br/>Snap + webhook"]
-    end
-
-    SPA -->|"HTTPS / JSON"| API
-    OUTBOX -.->|"Cash-only sync"| API
-    API --> AUTH
-    API --> D1
-    API --> KV
-    API --> R2
-    API -->|"Broadcast order events"| DO
-    DO <-->|"WebSocket sync"| SPA
-    API <-->|"Create charge / SHA-512 webhook"| MIDTRANS
-    SPA -->|"58 mm ESC/POS receipt"| PRINTER
-    CRON -->|"Encrypted backup"| R2
-    CRON -->|"Stale shifts + keys"| D1
-`;
-
-const KINETIQ_MERMAID = `flowchart TB
-    subgraph Clients["Client / SDK"]
-        direction LR
-        SDK["Client SDK / HTTP<br/>Single + batch events"]
-    end
-
-    subgraph Ingest["Go Fiber Ingestion"]
-        direction LR
-        API["Ingest API<br/>API key auth + validation"]
-        RL["Rate Limiter<br/>Redis Lua fixed window"]
-    end
-
-    subgraph Queue["Redis Streams"]
-        direction LR
-        STREAM[("events:stream<br/>XADD / XREADGROUP")]
-        DLQ[("event_dead_letters<br/>DLQ")]
-    end
-
-    subgraph Worker["Batch Consumer Worker"]
-        direction LR
-        CONSUMER["Consumer Group<br/>kinetiq-workers"]
-        RECOVER["Pending Recovery<br/>XAUTOCLAIM > 30s"]
-    end
-
-    subgraph Storage["PostgreSQL / TimescaleDB"]
-        direction LR
-        PG[("events + persons<br/>BRIN / B-tree / GIN")]
-        SWEEP["Retention Sweeper<br/>90 days default"]
-    end
-
-    subgraph Outbound["Dashboard & Outbound"]
-        direction LR
-        UI["SvelteKit 5 Dashboard<br/>Funnels + Live SSE"]
-        HOOKS["HMAC Webhooks<br/>Alerts + retries"]
-    end
-
-    SDK -->|"HTTPS + Bearer API key"| API
-    API --> RL
-    API -->|"Pipeline XADD, chunks <= 250"| STREAM
-    STREAM -->|"XREADGROUP batch consume"| CONSUMER
-    CONSUMER -->|"Persist + dedupe"| PG
-    CONSUMER -->|"Retry 5x, then DLQ"| DLQ
-    RECOVER -->|"Claim stalled pending"| CONSUMER
-    PG -->|"Funnels, retention, live"| UI
-    CONSUMER -->|"Async alert rules"| HOOKS
-    SWEEP -->|"Purge expired events"| PG
-`;
-
 export const PROJECTS = [
     {
         id: "lokakas",
@@ -99,7 +9,7 @@ export const PROJECTS = [
         date: "June 2025 - Present",
         category: "TypeScript",
         iconType: "store",
-        badge: "CLOUDFLARE // HONO",
+        badge: "Cloudflare · Hono",
         accent: "bg-[#38bdf8]",
         tagColor: "border-[#38bdf8] text-[#38bdf8]",
         summary:
@@ -115,6 +25,7 @@ export const PROJECTS = [
         ],
         githubUrl: "https://github.com/agpprastyo/POS-kasir",
         demoUrl: "https://kasir.agprastyo.com",
+        demoLabel: "Live Demo",
         overview: [
             "Architected a serverless POS platform on **Cloudflare Edge** (**Workers, D1, KV, R2, Pages**) with **Better Auth RBAC**, multi-variant inventory, shift reconciliation, and **Midtrans QRIS** payments.",
             "Implemented **real-time multi-cashier order sync** via **Cloudflare Durable Objects (OrderSyncDO)** with WebSocket Hibernation, **ESC/POS** receipt printing, an IndexedDB cash-only offline outbox, and encrypted R2 backups."
@@ -125,6 +36,11 @@ export const PROJECTS = [
             "Midtrans QRIS webhook verification + D1 transactional stock guards",
             "Cash-only IndexedDB offline outbox + encrypted AES-256-GCM R2 backups"
         ],
+        cover: {
+            src: `${ASSET_BASE}/lokakas/landing.png`,
+            alt: "LokaKas landing page with a headline, interactive product keypad, and 58 mm receipt preview",
+            position: "center top"
+        },
         screenshots: [
             {
                 src: `${ASSET_BASE}/lokakas/landing.png`,
@@ -148,206 +64,205 @@ export const PROJECTS = [
         screenshotNote:
             "Captured from the v0.5.0 preview/demo build. The sidebar and dashboard are still in progress, and the dashboard figures are seeded demo data rather than production numbers.",
         architecture: {
-            name: "Cloudflare Edge: Hono Workers + D1/KV/R2 + OrderSyncDO",
+            name: "Cloudflare Edge: Workers + D1/KV/R2 + OrderSyncDO",
             description:
-                "A React 19 SPA talks to a Hono API on Cloudflare Workers. Better Auth enforces workspace-scoped RBAC, D1 stores relational data, KV/R2 handle cache and assets, OrderSyncDO pushes live order updates over hibernating WebSockets, and Midtrans QRIS reaches the same Worker through verified webhooks.",
-            mermaid: LOKAKAS_MERMAID,
+                "A React SPA talks to a Hono API on Cloudflare Workers. Better Auth checks workspace roles, D1/KV/R2 hold relational data, cache, and files, and OrderSyncDO pushes order updates to connected screens over WebSockets. Midtrans QRIS callbacks return to the same Worker after signature checks.",
+            layers: [
+                {
+                    id: "client",
+                    title: "Client / POS device",
+                    icon: "monitor",
+                    nodes: [
+                        { title: "Cashier SPA", detail: "React 19 · TanStack · Vite" },
+                        { title: "Offline outbox", detail: "IndexedDB · cash only · 50 entries / 23 h" },
+                        { title: "ESC/POS printer", detail: "58 mm · 32 col · network or Web Bluetooth" }
+                    ]
+                },
+                {
+                    id: "workers",
+                    title: "Cloudflare Workers",
+                    icon: "cloud",
+                    nodes: [
+                        { title: "Hono API", detail: "Zod validation · Drizzle" },
+                        { title: "Better Auth RBAC", detail: "Cookie + signed Bearer · workspace scope" },
+                        { title: "OrderSyncDO", detail: "Durable Object per workspace · WebSocket Hibernation" },
+                        { title: "Cron trigger", detail: "Encrypted backups · shift close · cleanup" }
+                    ]
+                },
+                {
+                    id: "storage",
+                    title: "Storage & payments",
+                    icon: "database",
+                    nodes: [
+                        { title: "D1", detail: "SQLite relational · idempotency ledger" },
+                        { title: "KV", detail: "Cache and lightweight state" },
+                        { title: "R2", detail: "Workspace assets · encrypted backups" },
+                        { title: "Midtrans QRIS", detail: "Snap charge · SHA-512 webhook" }
+                    ]
+                }
+            ],
+            links: [
+                { label: "HTTPS + JSON · WebSocket sync" },
+                { label: "SQL / cache / objects + verified callbacks" }
+            ],
             steps: [
-                "Cashier SPA / offline outbox / ESC/POS printer",
-                "Cloudflare Workers (Hono) + Better Auth RBAC",
-                "D1 / KV / R2 + OrderSyncDO realtime sync",
-                "Midtrans QRIS webhook + receipt printing"
+                "Cashier SPA, offline outbox, and ESC/POS printer",
+                "Cloudflare Workers (Hono) with Better Auth RBAC",
+                "D1 / KV / R2 plus OrderSyncDO realtime sync",
+                "Midtrans QRIS webhook and receipt printing"
             ]
         },
         caseStudy: {
             lead:
-                "LokaKas is a serverless point-of-sale system for small shops. The goal was to keep operations simple enough for a single developer: one SPA, edge-hosted API, no container fleet, while still handling real-money payment callbacks, concurrent cashiers, flaky shop networks, and recoverable backups.",
+                "LokaKas is a point-of-sale system for small shops. I wanted one person to be able to run it without servers, while still making real-money payments, flaky shop networks, and multiple cashiers safe.",
             sections: [
                 {
+                    id: "problem",
+                    title: "The problem",
+                    paragraphs: [
+                        "A small shop needs fast checkout, a receipt printer, and a dashboard the owner can actually use. The hard parts are not the screens. They are what happens when the network drops mid-order, a cashier taps twice, or a payment callback arrives late.",
+                        "I also wanted a small deployment footprint. A solo developer should not need to patch a server, manage a Postgres cluster, and run a separate message queue just to sell snacks."
+                    ]
+                },
+                {
                     id: "decisions",
-                    title: "Architecture decisions & trade-offs",
+                    title: "Key decisions",
                     intro:
-                        "The stack is opinionated around Cloudflare's primitives so the project does not need a VM, Postgres instance, and separate queue for a small-shop workload. Each choice below has a deliberate cost.",
+                        "Five choices shaped the system. Each one buys simplicity somewhere and adds a cost somewhere else.",
                     decisions: [
                         {
-                            title: "Edge Workers + D1 instead of a Node server",
-                            tradeoff: "Cloudflare coupling & SQLite limits",
+                            title: "Cloudflare Workers instead of a Node server",
+                            tradeoff: "Tied to Cloudflare & D1",
                             body:
-                                "Hono handlers, Zod validation, and Drizzle all run on Cloudflare Workers against D1, with R2/KV/Durable Objects in the same deploy. That removes server and database operations, but ties the data layer to D1's SQLite semantics and Cloudflare bindings. I kept bindings behind small helpers and documented the operational inventory so the cost stays visible."
+                                "Hono handlers, Zod validation, and Drizzle run on Workers next to D1, KV, and R2. There is one deploy and no server to patch. The cost is that storage follows D1's SQLite rules, so I keep data access behind small helpers."
                         },
                         {
-                            title: "One Durable Object per workspace for order sync",
-                            tradeoff: "Per-workspace serialization & less room to grow",
+                            title: "One Durable Object per workspace for live orders",
+                            tradeoff: "One coordinator per workspace",
                             body:
-                                "`OrderSyncDO` is addressed by workspace (`orderSyncName(workspaceId)`) and broadcasts order lifecycle events to connected cashier/kitchen terminals. It uses the Workers WebSocket Hibernation API (`acceptWebSocket` / `getWebSockets`) with ping/pong so idle connections do not pin CPU time. The trade-off is one coordination point per workspace; perfect for one shop, not a global broadcast room."
+                                "Each workspace gets its own `OrderSyncDO` via `orderSyncName(workspaceId)`. It broadcasts order events to connected cashier and kitchen screens over WebSockets. WebSocket Hibernation with ping/pong keeps idle terminals from holding CPU. It works well for one shop, but it is not a global broadcast room."
                         },
                         {
                             title: "Idempotency ledger in D1, not Redis",
-                            tradeoff: "Extra D1 writes & cleanup vs one less dependency",
+                            tradeoff: "Extra writes & cleanup",
                             body:
-                                "Checkout and payment keys are claimed atomically in D1 per `(user_id, route, key)`. Successful responses are stored for replay, body-hash mismatches return `422`, non-2xx claims are released for retry, and stale `in_progress` claims (>60 s) can be taken over. Keys expire after 24 h via cron and inline takeover. Retries stay safe across browsers and offline sync without operating Redis."
+                                "Checkout and payment keys are claimed atomically in D1 per `(user_id, route, key)`. A retry gets the saved response. A different body with the same key returns `422`. Stale in-progress claims can be taken over after 60 seconds, and keys expire after 24 hours. The cost is more D1 writes and cleanup, but no extra datastore."
                         },
                         {
-                            title: "Offline queue limited to cash sales",
-                            tradeoff: "QRIS, promos, and shifts stay online-only",
+                            title: "Offline queue only for cash sales",
+                            tradeoff: "QRIS, promos & shifts stay online",
                             body:
-                                "The IndexedDB outbox (raw wrapper, not localStorage) accepts cash orders up to 50 entries or 23 h, then syncs through the normal `POST /orders` → pay-manual flow with idempotency keys. QRIS, promos, and start/end shift require the server because payment and price validity cannot be proven on-device. Conflicts are server-wins, rejected sales remain in a manager conflict list instead of disappearing, and pending/syncing entries block logout and shift close."
+                                "The IndexedDB outbox holds up to 50 cash orders for 23 hours. QRIS, promos, and shift start/end need the server because a device cannot prove payment or price validity. Existing conflicts are kept for a manager instead of being discarded, and pending entries block logout and shift close."
                         },
                         {
-                            title: "Encrypted R2 backups with a fail-closed passphrase",
-                            tradeoff: "Operator-held secret vs no plaintext fallback",
+                            title: "Encrypted R2 backups with a passphrase that fails closed",
+                            tradeoff: "Operator holds the secret",
                             body:
-                                "Scheduled SQL dumps are gzipped and encrypted with AES-256-GCM using an `LKB1` framed header as AAD: random salt/IV and PBKDF2-HMAC-SHA256 chained through 6 rounds of 100k iterations (600k total, under Workers' 100k-per-call cap). A missing or short `BACKUP_PASSPHRASE` aborts instead of writing plaintext; dumps over 100 MB are rejected; `session` and `verification` tables are schema-only. Backups live under R2 `backups/` and are excluded from public asset serving."
-                        },
-                        {
-                            title: "Pragmatic scripts instead of Terraform/Pulumi",
-                            tradeoff: "Less declarative drift detection",
-                            body:
-                                "Wrangler configs define Workers, routes, crons, D1, KV, rate-limit bindings, and R2; small idempotent scripts cover account-side resources. `docs/infrastructure.md` records what wrangler creates, what scripts own, and what stays manual. For a solo project, this trades full IaC tooling for fewer moving parts and tested scripts."
+                                "Scheduled dumps are gzipped and encrypted with AES-256-GCM using an `LKB1` header as AAD. PBKDF2-HMAC-SHA256 runs 6 rounds of 100,000 iterations (600,000 total, within the Workers 100,000-per-call cap). A missing or short passphrase aborts the dump instead of writing plaintext, and dumps over 100 MB are rejected."
                         }
                     ]
                 },
                 {
                     id: "build",
-                    title: "How it is built",
+                    title: "How it's built",
+                    intro:
+                        "The app is a React SPA backed by a small set of Workers routes and Cloudflare primitives.",
                     bullets: [
                         {
                             label: "Frontend",
                             text:
-                                "React 19 + Vite + TanStack Router/Query + Tailwind 4 SPA with lazy routes; a service worker precaches the offline shell while API requests and non-GET calls are never cached."
+                                "React 19, Vite, TanStack Router/Query, and Tailwind 4. A service worker precaches the offline shell, but API and non-GET requests are never cached."
                         },
                         {
-                            label: "API",
+                            label: "API & auth",
                             text:
-                                "Hono on Cloudflare Workers with Zod-validated routes and Drizzle over D1; workspace-scoped RBAC loads fresh membership and permissions per request."
-                        },
-                        {
-                            label: "Auth",
-                            text:
-                                "Better Auth sessions (httpOnly cookie for web) plus signed Bearer tokens for native clients (`requireSignature: true`); optional Google ID-token sign-in is restricted to existing users with verified email."
+                                "Hono on Workers with Zod-validated routes and Drizzle over D1. Better Auth sessions use httpOnly cookies on the web and signed Bearer tokens for native clients (`requireSignature: true`). Workspace membership and permissions are read fresh on each request."
                         },
                         {
                             label: "Payments & printing",
                             text:
-                                "Midtrans Snap QRIS with a SHA-512-verified webhook (gross amount and status checks); ESC/POS 58 mm / 32-column receipt builder for network printers and Web Bluetooth."
+                                "Midtrans Snap handles QRIS. The webhook verifies the SHA-512 signature in constant time, checks gross amount and transaction status, and does not guess a workspace if order numbers collide. Receipts are built for 58 mm / 32-column ESC/POS and sent over a network printer or Web Bluetooth."
                         },
                         {
                             label: "Realtime & storage",
                             text:
-                                "`OrderSyncDO` broadcasts order events; R2 stores workspace-prefixed assets (`workspaces/<id>/...`) and segregated encrypted backups; KV backs cache/state helpers."
+                                "OrderSyncDO broadcasts order events to connected screens. R2 stores workspace assets under `workspaces/<id>/...` and encrypted backups under `backups/`. KV holds cache and small state."
                         },
                         {
-                            label: "Deploy & quality",
+                            label: "Scheduled work",
                             text:
-                                "Cloudflare Workers deploy configs with per-environment bindings; Drizzle migrations run before Worker deploy; CI checks API and web packages before release."
+                                "One daily cron at `0 19 * * *` UTC (02:00 WIB) runs backups, closes shifts open longer than 12 hours, and deletes idempotency keys older than 24 hours as separate steps. A failing step does not skip the others. Daily backups are kept 7, weekly 4, monthly 12."
+                        },
+                        {
+                            label: "Deploy & safety",
+                            text:
+                                "Wrangler configs define routes, crons, D1, KV, rate-limit bindings, and R2. Small idempotent scripts cover the rest, and `docs/infrastructure.md` records what Wrangler owns versus what stays manual. Tests cover the API and web packages before release."
                         }
                     ]
                 },
                 {
-                    id: "edges",
-                    title: "Edge cases & failure modes",
+                    id: "edge-cases",
+                    title: "Failure cases & security",
+                    intro:
+                        "Most of the work went into the paths that only happen when something goes wrong.",
                     bullets: [
                         {
                             label: "Concurrent stock changes",
                             text:
-                                "Order creation writes the order, items, and stock history in one D1 batch transaction; handler checks plus a DB trigger (`products.stock < 0`) abort the whole batch so partial stock writes cannot leak."
+                                "Order, items, and stock history are written in one D1 batch. Handler checks plus a database trigger (`products.stock < 0`) abort the whole batch, so partial stock writes cannot leak."
                         },
                         {
-                            label: "Midtrans callbacks",
+                            label: "Payment callbacks",
                             text:
-                                "The unauthenticated webhook verifies the SHA-512 signature in constant time, checks gross amount and transaction status, refuses to guess workspace on order-number collisions, and broadcasts the paid event to the DO via `waitUntil`."
+                                "The public webhook checks the SHA-512 signature, gross amount, and status. Paid events reach OrderSyncDO through `waitUntil`, so the callback response is not held up."
                         },
                         {
-                            label: "Retries & duplicate requests",
+                            label: "Retries & duplicate taps",
                             text:
-                                "Idempotency replays a stored success, rejects body mismatch with `422`, releases claims on non-2xx, and lets a stale claim be taken over after 60 s."
+                                "Idempotency replays a stored success, rejects a body mismatch with `422`, and releases claims on non-2xx responses. Keys expire after 24 hours via cron and inline takeover."
                         },
                         {
                             label: "Offline sync",
                             text:
-                                "The outbox verifies connectivity with a lightweight GET (captive portals can lie about `navigator.onLine`), compares server netTotal with the local snapshot and raises a price-changed conflict instead of auto-paying, validates 2xx shapes, and backs off; unresolved conflicts stay visible to a manager."
+                                "The outbox verifies connectivity with a lightweight GET instead of trusting `navigator.onLine`. It compares the server net total with the local snapshot and raises a price-changed conflict rather than auto-paying."
                         },
                         {
-                            label: "Stale shifts & cleanup",
+                            label: "Login & sessions",
                             text:
-                                "Scheduled cron auto-closes shifts open longer than 12 h and deletes idempotency keys older than 24 h; logout or shift close is blocked while that user's outbox still has pending/syncing entries."
+                                "Login is rate-limited to 10 attempts per 60 seconds per IP through a Workers binding, and the limiter fails open if its binding is unavailable. When Turnstile is configured, missing or failed checks return 403. Raw database session tokens are rejected; signed Bearer tokens are required for native clients, and Google sign-in validates signature, audience, issuer, expiry, and verified email."
                         },
                         {
-                            label: "Backup boundaries",
+                            label: "Backup & asset boundaries",
                             text:
-                                "Missing or short passphrase fails closed; dumps over 100 MB abort with `too_large`; live session/verification rows never enter dumps; the `LKB1` header is authenticated as GCM AAD so edited PBKDF2 parameters fail decryption."
-                        },
-                        {
-                            label: "D1 migration quirk",
-                            text:
-                                "Remote D1 keeps `foreign_keys=ON` and rejects `ADD COLUMN ... REFERENCES` with a non-NULL default, so workspace ownership is enforced by indexes and application checks in that spot (documented in the schema)."
+                                "R2 keys under `backups/` are never served by asset endpoints and return 404. A missing or short backup passphrase fails closed, and the `LKB1` header is authenticated as GCM AAD, so edited PBKDF2 parameters fail decryption."
                         }
                     ]
                 },
                 {
-                    id: "security",
-                    title: "Security & tenant isolation",
+                    id: "results",
+                    title: "Results & lessons",
+                    intro:
+                        "This is a personal project, so the result is a set of working trade-offs rather than production traffic numbers.",
                     bullets: [
                         {
-                            label: "Tenant isolation & RBAC",
+                            label: "What works",
                             text:
-                                "Permissions and workspace memberships are read fresh from D1 on each request; deactivated users are rejected; role assignment guards against escalation (`holdsAllPermissions`); workspace-scoped queries filter by workspace ID."
+                                "One deploy covers the UI, API, scheduled jobs, and storage. Cash sales keep working during short network drops, and retries are safe by default."
                         },
                         {
-                            label: "Login & bot protection",
+                            label: "What stays bounded",
                             text:
-                                "Login is rate-limited 10/60 s per IP through a Workers binding (fail-open if the limiter is unavailable) and optionally gated by Turnstile (fail-closed: missing, invalid, unreachable, or timed-out verification returns 403 when configured)."
+                                "D1's SQLite semantics and one Durable Object per workspace limit write throughput. Offline mode is cash-only on purpose. Backups are capped at 100 MB uncompressed, and there is no distributed tracing or APM yet."
                         },
                         {
-                            label: "Session transport",
+                            label: "Migration quirk",
                             text:
-                                "The web app uses httpOnly Better Auth cookies; native clients use signed `set-auth-token` Bearer tokens while raw DB session tokens are rejected with `requireSignature: true`; Google sign-in checks RS256 signature, audience, issuer, expiry, and verified email, and never stores the provider tokens."
+                                "Remote D1 rejects `ADD COLUMN ... REFERENCES` with a non-NULL default in this schema spot, so workspace ownership there is enforced by indexes and application checks, documented in the schema."
                         },
                         {
-                            label: "Payment integrity",
+                            label: "What I'd improve next",
                             text:
-                                "Midtrans webhook signature verification (SHA-512, constant-time compare) plus gross-amount and status checks; order numbers are unique per workspace."
-                        },
-                        {
-                            label: "Object storage",
-                            text:
-                                "R2 asset keys are workspace-prefixed; `backups/*` keys (including nested workspace backups) are never served through asset endpoints and return 404."
-                        },
-                        {
-                            label: "Backup confidentiality",
-                            text:
-                                "AES-256-GCM with the authenticated `LKB1` header (salt/IV/iterations/rounds as AAD), PBKDF2 chained to 600k iterations, and a passphrase minimum of 16 characters."
-                        }
-                    ]
-                },
-                {
-                    id: "reliability",
-                    title: "Reliability & operations",
-                    bullets: [
-                        {
-                            label: "Scheduled maintenance",
-                            text:
-                                "One daily cron (`0 19 * * *` UTC, 02:00 WIB) runs backup, shift auto-close (>12 h), and idempotency cleanup as isolated steps; a failing step does not skip the others, and failures are logged."
-                        },
-                        {
-                            label: "Backup retention",
-                            text:
-                                "Daily backups kept 7, weekly kept 4, monthly kept 12 under date-based R2 keys; the decrypt script imports the same framing module used to encrypt."
-                        },
-                        {
-                            label: "Realtime resilience",
-                            text:
-                                "OrderSyncDO uses WebSocket Hibernation with ping/pong heartbeats; broadcasts are fired with `waitUntil` so API responses are not blocked."
-                        },
-                        {
-                            label: "Observability",
-                            text:
-                                "Workers observability is enabled in wrangler config, and the activity log records domain audit events (logins, backups, mutations) for admin review."
-                        },
-                        {
-                            label: "Known limits",
-                            text:
-                                "D1's SQLite semantics and per-workspace DO serialization bound write throughput; backups are capped by Worker memory/CPU at 100 MB uncompressed; offline mode is deliberately cash-only; there is no distributed tracing/APM layer."
+                                "Add real observability around callback failures and backup runs, and finish the preview dashboard that is still shown with seeded demo data."
                         }
                     ]
                 }
@@ -362,7 +277,7 @@ export const PROJECTS = [
         date: "2026 - Present",
         category: "Go",
         iconType: "layers",
-        badge: "GO // FIBER",
+        badge: "Go · Fiber",
         accent: "bg-[#f43f5e]",
         tagColor: "border-[#f43f5e] text-[#f43f5e]",
         summary:
@@ -376,236 +291,288 @@ export const PROJECTS = [
             "Docker"
         ],
         githubUrl: "https://github.com/agpprastyo/kinetiq",
-        demoUrl: null,
+        demoUrl: "https://kinetiq.agprastyo.com",
+        demoLabel: "Visit site",
         overview: [
             "Built a high-throughput event telemetry and product analytics engine in **Go (Fiber)**: authenticated ingestion validates batches and pipelines them into **Redis Streams**, while a consumer-group batch worker persists to **PostgreSQL / TimescaleDB**.",
-            "Engineered a multi-tenant **SvelteKit (Svelte 5)** dashboard with funnels, retention, live event feeds, project-scoped API keys, rate limiting, and **HMAC-signed webhook/alert delivery**."
+            "Engineered a multi-tenant **SvelteKit (Svelte 5)** dashboard with funnels, retention, live event feeds, project-scoped API keys, rate limiting, and **alert delivery with HMAC-signed custom webhooks**."
         ],
         highlights: [
             "Go Fiber ingestion with project API keys, atomic batch validation & Redis Lua rate limits",
             "Redis Streams consumer group (XREADGROUP) with retries, XAUTOCLAIM recovery & DLQ",
             "PostgreSQL/TimescaleDB with BRIN/B-tree/GIN indexes, dedupe, compression & 90-day sweeper",
-            "SvelteKit 5 dashboard, live pubsub feed, HMAC webhooks + SSRF-safe alert dispatcher"
+            "SvelteKit 5 dashboard, live pubsub feed, SSRF-safe alert delivery + HMAC webhook signing"
         ],
+        cover: {
+            src: `${ASSET_BASE}/kinetiq/desktop-hero-light.png`,
+            alt: "Kinetiq landing page in light theme with the hero headline, quickstart command, and an illustrative analytics dashboard preview",
+            position: "center 24%"
+        },
         screenshots: [
+            {
+                src: `${ASSET_BASE}/kinetiq/desktop-hero-light.png`,
+                alt: "Kinetiq landing page in light theme with the hero headline, quickstart command, and an illustrative analytics dashboard preview",
+                caption:
+                    "Landing page in light theme — hero with quickstart command and an embedded product preview (illustrative UI, not a production workload)."
+            },
             {
                 src: `${ASSET_BASE}/kinetiq/desktop-hero-dark.png`,
                 alt: "Kinetiq landing page in dark theme with hero headline and an illustrative analytics preview",
                 caption:
-                    "Landing page — dark hero with an embedded product preview (illustrative UI, not a production workload)."
+                    "Landing page in dark theme — same hero and embedded product preview (illustrative UI, not a production workload)."
             },
             {
                 src: `${ASSET_BASE}/kinetiq/card-dark-1440.png`,
                 alt: "Kinetiq projects dashboard in grid card view with dark theme, active and archived badges, and history ranges",
                 caption:
-                    "Projects workspace — card view with active/archived states, history ranges, and view controls."
+                    "Projects workspace — card view with active/archived states, history ranges, and view controls (demo workspace data)."
             },
             {
                 src: `${ASSET_BASE}/kinetiq/list-dark-1440.png`,
                 alt: "Kinetiq projects dashboard in compact list view with dark theme",
                 caption:
-                    "Projects workspace — compact list view for scanning many projects and switching layout modes."
+                    "Projects workspace — compact list view for scanning many projects and switching layout modes (demo workspace data)."
             }
         ],
         screenshotNote:
-            "Captured from the dark theme with demo workspace/project data. Figures in the landing-page preview are illustrative, not production measurements.",
+            "Captured in both themes with demo workspace/project data. Figures in the landing-page preview are illustrative, not production measurements.",
         architecture: {
-            name: "Go Fiber Ingestion + Redis Streams + TimescaleDB",
+            name: "Go Fiber + Redis Streams + PostgreSQL/TimescaleDB",
             description:
-                "Clients authenticate with project API keys and post single events or batches to the Go Fiber ingestion API. Validated events are pipelined with XADD into Redis Streams, consumed in XREADGROUP batches by a worker that writes to PostgreSQL/TimescaleDB, and surfaced through a SvelteKit dashboard plus HMAC-signed webhook/alert delivery.",
-            mermaid: KINETIQ_MERMAID,
+                "Clients send events with a project API key. The Go Fiber API validates them, adds them to Redis Streams, and returns 202. A consumer worker batches them into PostgreSQL/TimescaleDB, while the SvelteKit dashboard and alert hooks read from the stored data.",
+            layers: [
+                {
+                    id: "clients",
+                    title: "Client / SDK",
+                    icon: "monitor",
+                    nodes: [
+                        { title: "Client SDK / HTTP", detail: "Single events and batches" },
+                        { title: "Project API key", detail: "tlk_live_ / tlk_test_ / legacy sp_live_" }
+                    ]
+                },
+                {
+                    id: "ingest",
+                    title: "Go Fiber ingestion",
+                    icon: "server",
+                    nodes: [
+                        { title: "Ingest API", detail: "Atomic validation · returns 202 Accepted" },
+                        { title: "Per-project rate limit", detail: "Redis Lua · default 500 events/s" },
+                        { title: "Chunked XADD", detail: "≤250 events per pipeline" }
+                    ]
+                },
+                {
+                    id: "stream",
+                    title: "Redis Streams & worker",
+                    icon: "layers",
+                    nodes: [
+                        { title: "events:stream", detail: "Consumer group kinetiq-workers · XREADGROUP" },
+                        { title: "Batch consumer", detail: "Default 100 events · commit, then XACK" },
+                        { title: "Pending recovery", detail: "XAUTOCLAIM after 30 s idle" },
+                        { title: "event_dead_letters", detail: "DLQ after 5 retries or bad payload" }
+                    ]
+                },
+                {
+                    id: "storage",
+                    title: "PostgreSQL / TimescaleDB",
+                    icon: "database",
+                    nodes: [
+                        { title: "events + persons", detail: "BRIN / B-tree / GIN indexes" },
+                        { title: "Idempotent insert", detail: "Unique (project_id, event_id)" },
+                        { title: "Retention sweeper", detail: "Hourly · 90 days default" },
+                        { title: "TimescaleDB optional", detail: "30-day compression policy" }
+                    ]
+                },
+                {
+                    id: "outbound",
+                    title: "Dashboard & outbound",
+                    icon: "chart",
+                    nodes: [
+                        { title: "SvelteKit 5 dashboard", detail: "Funnels · retention · live feed" },
+                        { title: "Alerts & webhooks", detail: "Slack · Discord · Telegram · SMTP" },
+                        { title: "Safe outbound HTTP", detail: "Optional HMAC · SSRF-safe client" }
+                    ]
+                }
+            ],
+            links: [
+                { label: "HTTPS + API key" },
+                { label: "XADD / XREADGROUP" },
+                { label: "Persist + dedupe" },
+                { label: "Read models + async alerts" }
+            ],
             steps: [
-                "SDK / client sends events with project API key",
-                "Go Fiber ingestion validates + XADD to Redis Streams",
-                "Consumer group XREADGROUP batch worker",
-                "PostgreSQL / TimescaleDB persistence + retention",
-                "SvelteKit 5 dashboard, live feed & HMAC webhooks"
+                "SDK or client sends events with a project API key",
+                "Go Fiber validates the batch and adds it to Redis Streams",
+                "Consumer group worker batches and persists to PostgreSQL",
+                "Retention keeps data bounded; dashboard and alerts read stored events"
             ]
         },
         caseStudy: {
             lead:
-                "Kinetiq is a self-hosted event telemetry and product analytics engine. The design question was how to accept bursty analytics traffic safely without making ingestion wait on database writes, while keeping the self-hosted footprint small enough for a team to run on one Docker Compose stack or a single Go binary.",
+                "Kinetiq is a self-hosted event telemetry and product analytics engine. I wanted teams to keep their own event data without paying per event, and to accept spikes without making the ingest request wait on database writes.",
             sections: [
                 {
+                    id: "problem",
+                    title: "The problem",
+                    paragraphs: [
+                        "Product analytics usually means sending every click and screen view to a third-party cloud. That is easy to start, but costs grow with volume and the data lives somewhere else.",
+                        "A self-hosted alternative has to handle bursty traffic, duplicate retries, and bad payloads without losing events or blocking the ingestion API. It also has to be small enough to run on one Docker Compose stack, or even a single Go binary."
+                    ]
+                },
+                {
                     id: "decisions",
-                    title: "Architecture decisions & trade-offs",
+                    title: "Key decisions",
                     intro:
-                        "Ingestion and persistence are deliberately decoupled. The trade-offs below explain why the queue, storage, and self-host modes look the way they do.",
+                        "The design separates accepting an event from storing it. These are the choices behind that split.",
                     decisions: [
                         {
-                            title: "Redis Streams as the ingestion buffer",
-                            tradeoff: "Burst absorption vs eventual consistency & Redis ops",
+                            title: "Redis Streams as the buffer, not a database write",
+                            tradeoff: "Eventual consistency & Redis ops",
                             body:
-                                "Ingest authenticates, validates and enriches the batch, then pipelines `XADD` in chunks of at most 250 events and returns `202 Accepted`. Workers read with `XREADGROUP` under group `kinetiq-workers` and `XACK` only after persistence. `XTRIM MAXLEN ~500000` bounds stream memory; pending entries idle >30 s are reclaimed with `XAUTOCLAIM` every 30 s. The cost is eventual consistency — dashboard numbers reflect worker progress, not a synchronous write."
+                                "Ingest authenticates the request, validates the batch, and pipelines `XADD` in chunks of at most 250 events before returning `202 Accepted`. Workers read with `XREADGROUP` under the consumer group `kinetiq-workers` and `XACK` only after the commit. Dashboards show worker progress rather than an instant write, but a traffic spike does not lock up the API."
                         },
                         {
-                            title: "Postgres first, TimescaleDB optional",
-                            tradeoff: "Portable plain Postgres vs extension-specific compression",
+                            title: "Plain PostgreSQL first, TimescaleDB optional",
+                            tradeoff: "Portable schema vs extension features",
                             body:
-                                "Core storage is ordinary PostgreSQL tables (`events`, `persons`, `event_dead_letters`, and others) indexed for analytics: BRIN on `occurred_at`, B-tree on `(project_id, occurred_at)` and `(project_id, event_name, occurred_at)`, GIN on JSONB properties, and unique `(project_id, event_id)` for idempotent inserts. A migration enables TimescaleDB compression and a 30-day compression policy only when the extension is installed. This keeps plain Postgres viable at the cost of not relying on Timescale features everywhere."
+                                "The core tables are ordinary PostgreSQL: `events`, `persons`, `event_dead_letters`, and others. They use BRIN on `occurred_at`, B-tree and GIN indexes for lookups, and a unique `(project_id, event_id)` key for idempotent inserts. TimescaleDB compression and its 30-day policy run only when the extension is installed. That keeps plain Postgres viable, at the cost of not relying on Timescale features everywhere."
                         },
                         {
-                            title: "Consumer-group worker with retries and a DLQ",
-                            tradeoff: "At-least-once processing complexity vs isolated failures",
+                            title: "At-least-once worker with retries and a dead letter table",
+                            tradeoff: "Extra processing logic vs isolated failures",
                             body:
-                                "Each message gets up to 5 DB persist attempts with exponential backoff (base 50 ms plus jitter). Poison payloads or exhausted retries go to `event_dead_letters` and are acked so they cannot block the stream. Person resolution (`$set` / `$set_once`), live pubsub, and async alert evaluation run after the event insert, so a side-effect failure is logged instead of discarding persisted telemetry. Duplicate inserts use `ON CONFLICT (project_id, event_id) DO NOTHING`."
+                                "Each message gets up to 5 persist attempts with exponential backoff (base 50 ms plus jitter). Poison payloads or exhausted retries go to `event_dead_letters` and are acked so they cannot block the stream. Pending entries idle for more than 30 seconds are reclaimed with `XAUTOCLAIM` every 30 seconds. Duplicate inserts use `ON CONFLICT (project_id, event_id) DO NOTHING`."
                         },
                         {
-                            title: "Single-binary Go-native mode (ADR-001)",
-                            tradeoff: "Simple single-node deploy vs horizontal scale-out",
+                            title: "Single-binary Go-native mode as an ADR, not a rewrite",
+                            tradeoff: "Fewer parts vs scale-out",
                             body:
-                                "ADR-001 records the direction: embed the SvelteKit static UI with `go:embed`, replace the Better Auth/Bun sidecar with Go-native auth that preserves the Better Auth schema, and make Redis optional with in-memory fallbacks plus a durable DiskWAL for small installations. Interfaces remain so multi-replica setups can plug Redis and separate workers back in. The ADR is marked Proposed in the repo, while the core pieces (embedded UI, Go auth, optional Redis/WAL) exist in code. The trade-off is clear: fewer moving parts for one host, but a single-process deployment is not a scale-out architecture."
+                                "ADR-001 records a direction: embed the SvelteKit UI with `go:embed`, replace the Better Auth/Bun sidecar with Go auth that keeps the Better Auth schema, and make Redis optional with in-memory fallbacks plus a durable DiskWAL. The ADR is still marked Proposed in the repo, though the core pieces exist in code. Multi-replica installs can keep Redis and separate workers; single-process mode trades horizontal scale for fewer moving parts."
                         },
                         {
-                            title: "Rate limiting fails open; API-key checks fail closed",
-                            tradeoff: "Protect telemetry during Redis blips vs brief limit overruns",
+                            title: "Rate limits fail open; API keys fail closed",
+                            tradeoff: "Protect telemetry during Redis blips",
                             body:
-                                "Per-project fixed-window limits (default 500 events/s, configurable per project) run as a Redis Lua script; if Redis errors, the limiter allows the batch so a cache blip does not drop customer telemetry. API keys are `tlk_live_` / `tlk_test_` / legacy `sp_live_` strings validated by a 10-minute prefix cache and SHA-256 constant-time compare; one active key per project is enforced by a partial unique index, and invalid attempts are throttled at 20/min per IP."
+                                "Per-project fixed-window limits default to 500 events/s and run as a Redis Lua script. If Redis errors, the limiter allows the batch so a cache blip does not drop customer telemetry. API keys (`tlk_live_`, `tlk_test_`, legacy `sp_live_`) use a 10-minute prefix cache and SHA-256 constant-time compare. A partial unique index allows one active key per project, and bad-key attempts are limited to 20/min per IP."
                         },
                         {
                             title: "SSRF-safe outbound webhooks and alerts",
-                            tradeoff: "Blocks some internal endpoints vs protects self-hosted installs",
+                            tradeoff: "Blocks some internal endpoints",
                             body:
-                                "Outbound HTTP uses a safe client that rejects non-http(s) schemes, redirects, and loopback/private/link-local/CGNAT/cloud-metadata IPs at dial time, so DNS rebinding cannot bypass the check. The alerting dispatcher supports Slack, Discord, Telegram, SMTP, and custom webhooks with optional HMAC-SHA256 signing. The webhook package also provides timestamped `timestamp.payload` signing (`X-Kinetiq-Timestamp`), 5 delivery attempts with exponential backoff (5 s → 30 m cap), and a closed/open/half-open circuit-breaker primitive with a 5-minute open window."
+                                "Outbound HTTP uses a safe client that rejects non-http(s) schemes, redirects, and loopback/private/link-local/CGNAT/metadata IPs at dial time, so DNS rebinding cannot bypass the check. Alerts support Slack, Discord, Telegram, SMTP, and custom webhooks. Custom payloads can be signed with HMAC-SHA256 in `X-Kinetiq-Signature`. The webhook package also has timestamped `timestamp.payload` signing (`X-Kinetiq-Timestamp`), 5 delivery attempts, and a circuit-breaker primitive, but those package helpers are not all wired into the runtime request path yet."
                         }
                     ]
                 },
                 {
                     id: "build",
-                    title: "How it is built",
+                    title: "How it's built",
+                    intro:
+                        "The stack is a Go API and worker, Redis Streams, PostgreSQL, and a SvelteKit dashboard, wired together with Docker Compose or a single-binary mode.",
                     bullets: [
                         {
                             label: "Ingestion API",
                             text:
-                                "Go Fiber v2 public ingest endpoint accepts single or batch payloads (max 100 events default, 16 KB properties per event), rejects the whole batch with field-level details if any event is invalid, clamps `occurred_at` to [now − 90 days, now + 1 hour], enriches UA/GeoIP, chunks XADD at ≤250 events per pipeline, and returns `202 Accepted`."
+                                "Go Fiber v2 accepts single events or batches: 100 events by default, 16 KB properties per event, and a 256 KB request body cap. One invalid event rejects the whole batch with field-level details. `occurred_at` is clamped to [now − 90 days, now + 1 hour]; out-of-range values fall back to server receive time. Valid batches are enriched with user agent and GeoIP, chunked at ≤250 events per `XADD` pipeline, and answered with `202 Accepted`."
                         },
                         {
                             label: "Queue & worker",
                             text:
-                                "Redis Streams `events:stream` with consumer group `kinetiq-workers`; per-message retries with jitter; dead-letter table; pending recovery via XAUTOCLAIM (>30 s idle, checked every 30 s); stream trimmed to approximately 500k entries."
+                                "Redis Streams `events:stream` with consumer group `kinetiq-workers`. Messages retry with jitter, malformed messages go straight to dead letter, pending entries idle over 30 seconds are recovered with `XAUTOCLAIM` every 30 seconds, and the stream is trimmed to roughly 500,000 entries."
                         },
                         {
                             label: "Storage",
                             text:
-                                "PostgreSQL 16 (TimescaleDB image in Docker Compose) with sqlc-generated queries, BRIN/B-tree/GIN indexes, unique event dedupe, person resolution, hourly retention sweeper defaulting to 90 days, and per-project retention policies via API/CLI."
+                                "PostgreSQL 16 and sqlc-generated queries, with BRIN/B-tree/GIN indexes, unique event dedupe, person resolution, an hourly retention sweeper defaulting to 90 days, and per-project retention controls via API/CLI. TimescaleDB compression is optional."
                         },
                         {
                             label: "Dashboard",
                             text:
-                                "SvelteKit 5 dashboard built with Svelte 5 for projects, event analytics, funnels, retention, live event streams over pubsub, alerts, and team permissions."
+                                "A SvelteKit 5 dashboard (Svelte 5) for projects, event analytics, funnels, retention, live event streams over pubsub, alerts, and team permissions. Workspace and project resources are scoped by membership and role, and retention writes require owner/admin."
                         },
                         {
                             label: "Alerts & webhooks",
                             text:
-                                "Alert rules evaluate asynchronously after event persistence; the dispatcher sends Slack, Discord, Telegram, SMTP, or custom webhook payloads, signing custom webhooks with HMAC-SHA256 when a secret is configured."
+                                "Alert rules evaluate asynchronously after an event is persisted. The dispatcher sends Slack, Discord, Telegram, SMTP, or custom webhook payloads, with HMAC-SHA256 signing on custom webhooks when a secret is configured. SMTP secrets are stored encrypted and SMTP headers are sanitized."
                         },
                         {
                             label: "Operations",
                             text:
-                                "Docker Compose stack (TimescaleDB PG16, Redis 7, migration job, API/worker/web), CLI maintenance commands such as `kinetiq retention preview|run`, optional single-binary mode with embedded UI and DiskWAL, OpenTelemetry OTLP config hooks, health probes, and a `doctor` command."
+                                "Docker Compose runs TimescaleDB PG16, Redis 7, migrations, API/worker, and web with healthchecks. There are CLI maintenance commands such as `kinetiq retention preview|run`, optional single-binary mode with embedded UI and DiskWAL, OpenTelemetry OTLP hooks, health probes, and a `doctor` command."
                         }
                     ]
                 },
                 {
-                    id: "edges",
-                    title: "Edge cases & failure modes",
+                    id: "edge-cases",
+                    title: "Failure cases & security",
+                    intro:
+                        "Failures are expected: bad clients, clock skew, Redis hiccups, and stuck consumers all have a defined path.",
                     bullets: [
                         {
                             label: "Batch atomicity & limits",
                             text:
-                                "One invalid event rejects the whole batch with `400` and per-event field details; batch-size and per-event properties limits are checked before enqueue; request body size is capped at 256 KB by default."
+                                "One invalid event rejects the entire batch with `400` and per-event details. Batch size, property size, and the 256 KB body cap are checked before enqueue."
                         },
                         {
                             label: "Clock skew",
                             text:
-                                "Client timestamps are clamped to [now − 90 days, now + 1 hour]; out-of-range values fall back to server receive time."
+                                "Client timestamps are clamped to [now − 90 days, now + 1 hour], with server receive time as the fallback."
                         },
                         {
                             label: "Queue failures",
                             text:
-                                "If enqueue fails, ingestion responds `503` instead of silently accepting; rate-limiter backend errors fail open so telemetry is not dropped during a Redis hiccup."
+                                "If enqueue fails, ingestion returns `503` instead of silently accepting the batch. Rate-limiter backend errors fail open so telemetry is not dropped during a Redis hiccup."
                         },
                         {
                             label: "Poison messages & stuck consumers",
                             text:
-                                "Malformed envelopes or missing data go straight to dead letters and are acked; DB persist failures retry 5× and then dead-letter; pending entries idle >30 s are claimed by another consumer every 30 s."
+                                "Malformed envelopes or missing data go to the dead letter table and are acked. Database persist failures retry 5 times, then dead letter. Pending entries idle over 30 seconds can be claimed by another consumer."
                         },
                         {
                             label: "Duplicate events",
                             text:
-                                "`ON CONFLICT (project_id, event_id) DO NOTHING` backed by a unique index means client retries cannot double-count."
+                                "The unique index on `(project_id, event_id)` plus `ON CONFLICT DO NOTHING` means client retries cannot double-count."
                         },
                         {
-                            label: "Enrichment side effects",
+                            label: "Tenant boundaries & API keys",
                             text:
-                                "Person resolution, live pubsub, and alert evaluation run after event insert and are best-effort (logged), so a side-effect failure cannot discard the persisted event."
+                                "Dashboard and API resources are scoped by project membership and role. Keys can be revoked via `revoked_at`; a partial unique index keeps one active key per project; the prefix cache lasts 10 minutes and invalid-key attempts are limited to 20/min per IP."
                         },
                         {
-                            label: "Retention & storage growth",
+                            label: "Outbound safety",
                             text:
-                                "An hourly sweeper purges events beyond project retention (default 90 days); stream trimming and TimescaleDB compression (30-day policy when the extension exists) bound disk usage."
+                                "The shared safe HTTP client rejects non-http(s) schemes, redirects, and unsafe resolved IPs at dial time. Alert destination URLs are validated with `IsSafeTargetURL`, and SMTP secrets are stored encrypted (`DecryptSecret`)."
                         }
                     ]
                 },
                 {
-                    id: "security",
-                    title: "Security & tenant isolation",
+                    id: "results",
+                    title: "Results & lessons",
+                    intro:
+                        "Kinetiq is an open-source project. These are the trade-offs and limits I am comfortable stating, without turning lab benchmarks into production claims.",
                     bullets: [
                         {
-                            label: "API key handling",
+                            label: "What works",
                             text:
-                                "Prefix lookup plus SHA-256 hash compare in constant time; keys can be revoked via `revoked_at`; a partial unique index enforces one active key per project; prefix cache TTL is 10 minutes; invalid-key attempts are throttled at 20/min per IP."
+                                "Ingestion stays fast because database writes happen later in a worker. Retries are safe by design: dedupe on insert, recovery for pending entries, and a dead letter table keep bad messages from blocking the stream."
                         },
                         {
-                            label: "Tenant authorization",
+                            label: "Self-hosting stays small",
                             text:
-                                "Dashboard and API resources are scoped by project membership/role; retention writes require owner/admin; auth can run as a sidecar or in Go-native mode while preserving the Better Auth schema."
+                                "Postgres-first storage and optional TimescaleDB/Redis mean a small install can run with fewer services. Docker Compose covers the full stack when you need it."
                         },
                         {
-                            label: "Webhook authenticity",
+                            label: "Honest limits",
                             text:
-                                "Custom alert webhook payloads are HMAC-SHA256 signed in `X-Kinetiq-Signature`; the webhook package signs `timestamp.payload` with `X-Kinetiq-Timestamp` and includes timestamp-age and constant-time verification helpers."
+                                "The default worker loop is a single consumer process; scaling out means more consumers on Redis, not just more API replicas. When Redis is disabled, queueing uses in-memory/DiskWAL with single-process semantics. HMAC signatures authenticate payloads but do not encrypt them."
                         },
                         {
-                            label: "SSRF defenses",
+                            label: "Maturity notes",
                             text:
-                                "The shared safe HTTP client rejects non-http(s), redirects, and unsafe resolved IPs at dial time (loopback, private, link-local, CGNAT, metadata); alert destination URLs are validated with `IsSafeTargetURL`; SMTP headers are sanitized and SMTP secrets are stored encrypted (`DecryptSecret`)."
+                                "ADR-001 is still Proposed. Some webhook package features (timestamp signing, retry/circuit-breaker helpers) exist in the package but are not all wired into runtime requests yet. The README benchmarks are lab/k6 measurements, not production numbers."
                         },
                         {
-                            label: "Input hygiene",
+                            label: "What I'd measure next",
                             text:
-                                "Atomic field validation, body and property caps, UUID parsing, and structured error codes keep malformed payloads from reaching the queue."
-                        }
-                    ]
-                },
-                {
-                    id: "reliability",
-                    title: "Reliability & operations",
-                    bullets: [
-                        {
-                            label: "At-least-once processing",
-                            text:
-                                "Consumer group + pending-entry recovery + DLQ; XACK happens after commit; duplicate suppression is enforced on insert."
-                        },
-                        {
-                            label: "Bounded memory & disk",
-                            text:
-                                "Stream trimming to ~500k entries, hourly retention sweeper, and TimescaleDB compression/retention when available prevent unbounded growth."
-                        },
-                        {
-                            label: "Self-host ergonomics",
-                            text:
-                                "Compose healthchecks, single-binary mode with embedded UI, optional Redis with DiskWAL for single-process runs, CLI retention preview/run, and backup/restore/upgrade/DR runbooks in docs."
-                        },
-                        {
-                            label: "Observability",
-                            text:
-                                "OpenTelemetry OTLP configuration and metrics counters (accepted/rejected events, retries, dead letters, worker persists), structured `slog` logs, health probes, and a `doctor` command."
-                        },
-                        {
-                            label: "Known limits",
-                            text:
-                                "README benchmarks are lab/k6 measurements, not production claims; the default worker loop is a single consumer process, and scaling out requires more consumers on Redis rather than just API replicas; when Redis is disabled, queueing uses in-memory/DiskWAL with single-process semantics; HMAC webhooks authenticate payloads but do not encrypt them."
+                                "Worker lag, dead letter rate, and p95 ingest latency in a real deployment. The code has counters and structured logs; an end-to-end dashboard would make those numbers actionable."
                         }
                     ]
                 }
