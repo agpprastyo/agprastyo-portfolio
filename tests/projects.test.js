@@ -130,7 +130,7 @@ describe("shared project data", () => {
 
   it("points project actions at real sites with clear labels", () => {
     const lokakas = getProject("lokakas");
-    assert.equal(lokakas.demoUrl, "https://kasir.agprastyo.com");
+    assert.equal(lokakas.demoUrl, "https://lokakas.agprastyo.com");
     assert.equal(lokakas.demoLabel, "Live Demo");
 
     const kinetiq = getProject("kinetiq");

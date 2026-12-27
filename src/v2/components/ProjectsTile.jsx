@@ -18,7 +18,7 @@ const projects = [
         ],
         stack: ["Hono", "React 19", "D1", "KV", "R2", "Durable Objects", "Better Auth"],
         github: "https://github.com/agpprastyo/POS-kasir",
-        demo: "https://kasir.agprastyo.com"
+        demo: "https://lokakas.agprastyo.com"
     },
     {
         id: "kinetiq",

@@ -24,7 +24,7 @@ export const PROJECTS = [
             "Better Auth"
         ],
         githubUrl: "https://github.com/agpprastyo/POS-kasir",
-        demoUrl: "https://kasir.agprastyo.com",
+        demoUrl: "https://lokakas.agprastyo.com",
         demoLabel: "Live Demo",
         overview: [
             "Architected a serverless POS platform on **Cloudflare Edge** (**Workers, D1, KV, R2, Pages**) with **Better Auth RBAC**, multi-variant inventory, shift reconciliation, and **Midtrans QRIS** payments.",
