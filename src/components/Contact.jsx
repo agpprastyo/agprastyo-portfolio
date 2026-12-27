@@ -338,6 +338,8 @@ const Contact = () => {
                                 type="text"
                                 id="name"
                                 name="name"
+                                autoCapitalize="words"
+                                autoComplete="name"
                                 value={formData.name}
                                 onChange={handleChange}
                                 disabled={isSubmitting}
@@ -351,6 +353,7 @@ const Contact = () => {
                                 type="email"
                                 id="email"
                                 name="email"
+                                autoComplete="email"
                                 value={formData.email}
                                 onChange={handleChange}
                                 disabled={isSubmitting}

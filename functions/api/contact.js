@@ -1,9 +1,21 @@
 const RESEND_API_URL = "https://api.resend.com/emails";
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const EXPECTED_TURNSTILE_ACTION = "turnstile-spin-v1";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_NAME_LENGTH = 200;
 const MAX_EMAIL_LENGTH = 254;
+const MIN_MESSAGE_LENGTH = 5;
 const MAX_MESSAGE_LENGTH = 5000;
+const ALLOWED_HOSTNAMES = new Set(["agprastyo.com", "www.agprastyo.com"]);
+
+function isAllowedHostname(hostname, requestHostname) {
+  if (!hostname) return false;
+  const normalized = hostname.toLowerCase();
+  if (requestHostname && normalized === requestHostname.toLowerCase()) return true;
+  if (ALLOWED_HOSTNAMES.has(normalized)) return true;
+  if (normalized.endsWith(".agprastyo-portfolio.pages.dev")) return true;
+  return false;
+}
 
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -20,6 +32,26 @@ function sanitizeHeaderValue(value) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  let requestHostname = "";
+  try {
+    requestHostname = new URL(request.url).hostname;
+  } catch {
+    requestHostname = "";
+  }
+
+  const originHeader = request.headers.get("Origin");
+  if (originHeader) {
+    let originHostname = "";
+    try {
+      originHostname = new URL(originHeader).hostname;
+    } catch {
+      return jsonResponse({ ok: false, error: "Forbidden origin." }, 403);
+    }
+    if (!isAllowedHostname(originHostname, requestHostname)) {
+      return jsonResponse({ ok: false, error: "Forbidden origin." }, 403);
+    }
+  }
 
   let body;
   try {
@@ -60,6 +92,12 @@ export async function onRequestPost(context) {
 
   if (!message) {
     return jsonResponse({ ok: false, error: "Message is required." }, 400);
+  }
+  if (message.length < MIN_MESSAGE_LENGTH) {
+    return jsonResponse(
+      { ok: false, error: `Message must be at least ${MIN_MESSAGE_LENGTH} characters.` },
+      400
+    );
   }
   if (message.length > MAX_MESSAGE_LENGTH) {
     return jsonResponse(
@@ -111,6 +149,24 @@ export async function onRequestPost(context) {
 
   const verifyData = await verifyResponse.json().catch(() => null);
   if (!verifyResponse.ok || !verifyData || verifyData.success !== true) {
+    return jsonResponse(
+      { ok: false, error: "Verification failed. Please try again." },
+      403
+    );
+  }
+  if (
+    verifyData.action !== undefined &&
+    verifyData.action !== EXPECTED_TURNSTILE_ACTION
+  ) {
+    return jsonResponse(
+      { ok: false, error: "Verification failed. Please try again." },
+      403
+    );
+  }
+  if (
+    verifyData.hostname !== undefined &&
+    !isAllowedHostname(verifyData.hostname, requestHostname)
+  ) {
     return jsonResponse(
       { ok: false, error: "Verification failed. Please try again." },
       403
