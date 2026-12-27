@@ -2,21 +2,35 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { ExternalLink, Github, FileCode, Store, Layers, X } from "lucide-react";
+import {
+    ExternalLink,
+    Github,
+    FileCode,
+    Store,
+    Layers,
+    X,
+    Maximize2,
+    Minimize2,
+    FileText,
+    Images,
+    GitBranch,
+    BookOpen
+} from "lucide-react";
 import InlineText from "./InlineText";
 import ScreenshotGallery from "./ScreenshotGallery";
 import ProjectCaseStudy from "./ProjectCaseStudy";
 import ArchitectureDiagram from "./ArchitectureDiagram";
 
 const TAB_ITEMS = [
-    { id: "overview", label: "Overview" },
-    { id: "screenshots", label: "Screenshots" },
-    { id: "architecture", label: "System Flow" },
-    { id: "caseStudy", label: "Case Study" }
+    { id: "overview", label: "Overview", icon: FileText },
+    { id: "screenshots", label: "Screenshots", icon: Images },
+    { id: "architecture", label: "System Flow", icon: GitBranch },
+    { id: "caseStudy", label: "Case Study", icon: BookOpen }
 ];
 
 const ProjectCard = ({ project }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
     const [activeTab, setActiveTab] = useState("overview");
     const modalScrollRef = useRef(null);
     const tabsRef = useRef(null);
@@ -41,6 +55,7 @@ const ProjectCard = ({ project }) => {
                 !document.querySelector('[data-screenshot-lightbox="true"]')
             ) {
                 setIsModalOpen(false);
+                setIsFullscreen(false);
             }
         };
 
@@ -61,7 +76,13 @@ const ProjectCard = ({ project }) => {
 
     const openModal = () => {
         setActiveTab("overview");
+        setIsFullscreen(false);
         setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setIsFullscreen(false);
     };
 
     const switchTab = (tabId) => {
@@ -200,19 +221,26 @@ const ProjectCard = ({ project }) => {
                 typeof document !== "undefined" &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm sm:p-6"
-                        onClick={() => setIsModalOpen(false)}
+                        className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-all duration-200 motion-reduce:transition-none ${
+                            isFullscreen ? "p-0" : "p-4 sm:p-6"
+                        }`}
+                        onClick={closeModal}
                         role="presentation"
                     >
                         <div
                             ref={modalScrollRef}
-                            className="smooth-scroll relative flex max-h-[85vh] w-full max-w-3xl flex-col overflow-y-auto rounded-xl border border-border/50 bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+                            className={`smooth-scroll relative flex w-full flex-col overflow-y-auto bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200 transition-all motion-reduce:transition-none ${
+                                isFullscreen
+                                    ? "h-screen max-h-none max-w-none rounded-none border-0"
+                                    : "max-h-[85vh] max-w-3xl rounded-xl border border-border/50"
+                            }`}
                             onClick={(event) => event.stopPropagation()}
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby={modalId}
                             data-project-modal="true"
                             data-project-modal-scroll="true"
+                            data-project-modal-fullscreen={isFullscreen ? "true" : "false"}
                         >
                             {/* Header Cover Layer */}
                             <div className="density-modal-cover relative flex h-32 w-full flex-shrink-0 items-start justify-end overflow-hidden border-b border-border/40 bg-gradient-to-r from-secondary via-secondary/70 to-secondary/90 p-[var(--density-card-pad)] md:h-44">
@@ -243,20 +271,48 @@ const ProjectCard = ({ project }) => {
                                         />
                                     </>
                                 )}
-                                <button
-                                    type="button"
-                                    onClick={(event) => {
-                                        event.stopPropagation();
-                                        setIsModalOpen(false);
-                                    }}
-                                    className="relative z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                    aria-label="Close project details"
-                                >
-                                    <X className="h-4 w-4 text-foreground" />
-                                </button>
+                                <div className="relative z-10 flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            setIsFullscreen((prev) => !prev);
+                                        }}
+                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        aria-label={
+                                            isFullscreen
+                                                ? "Exit full screen"
+                                                : "Open project details in full screen"
+                                        }
+                                        aria-pressed={isFullscreen}
+                                        title={isFullscreen ? "Exit full screen" : "Full screen"}
+                                    >
+                                        {isFullscreen ? (
+                                            <Minimize2 className="h-4 w-4 text-foreground" aria-hidden="true" />
+                                        ) : (
+                                            <Maximize2 className="h-4 w-4 text-foreground" aria-hidden="true" />
+                                        )}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            closeModal();
+                                        }}
+                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        aria-label="Close project details"
+                                        title="Close"
+                                    >
+                                        <X className="h-4 w-4 text-foreground" aria-hidden="true" />
+                                    </button>
+                                </div>
                             </div>
 
-                            <div className="density-modal-content relative -mt-10 p-[var(--density-modal-pad)] md:px-[var(--density-modal-px)] md:pb-[var(--density-modal-pb)] md:-mt-12">
+                            <div
+                                className={`density-modal-content relative -mt-10 p-[var(--density-modal-pad)] md:px-[var(--density-modal-px)] md:pb-[var(--density-modal-pb)] md:-mt-12 ${
+                                    isFullscreen ? "mx-auto w-full max-w-4xl" : "w-full"
+                                }`}
+                            >
                                 {/* Project Icon overlapping the cover */}
                                 <div className="mb-[var(--density-space-6)] flex h-[var(--density-modal-icon)] w-[var(--density-modal-icon)] items-center justify-center rounded-lg border-4 border-background bg-background shadow-sm md:h-[var(--density-modal-icon-md)] md:w-[var(--density-modal-icon-md)]">
                                     <ProjectIcon className="h-8 w-8 text-muted-foreground md:h-10 md:w-10" />
@@ -278,25 +334,25 @@ const ProjectCard = ({ project }) => {
                                 </div>
 
                                 {/* Properties Area (Notion-like database properties) */}
-                                <div className="mb-[var(--density-space-5)] flex flex-col gap-[var(--density-space-2-5)] rounded-lg border border-border/50 bg-secondary/30 p-[var(--density-properties-pad)] text-[length:var(--density-text-copy)]">
-                                    <div className="flex items-start gap-4">
-                                        <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                <div className="mb-[var(--density-space-5)] flex min-w-0 flex-col gap-[var(--density-space-2-5)] overflow-hidden rounded-lg border border-border/50 bg-secondary/30 p-[var(--density-properties-pad)] text-[length:var(--density-text-copy)]">
+                                    <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+                                        <span className="flex-shrink-0 text-muted-foreground sm:w-24">
                                             Stack
                                         </span>
-                                        <div className="flex flex-1 flex-wrap gap-1.5">
+                                        <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
                                             {project.stack.map((tech) => (
                                                 <Badge
                                                     key={tech}
                                                     variant="secondary"
-                                                    className="h-5 rounded-[4px] bg-secondary px-2 py-0.5 font-mono text-[10px] font-normal text-foreground/80"
+                                                    className="h-auto min-h-[1.25rem] max-w-full whitespace-normal break-words rounded-[4px] bg-secondary px-2 py-0.5 font-mono text-[10px] font-normal text-foreground/80"
                                                 >
                                                     {tech}
                                                 </Badge>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-4">
-                                        <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                    <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+                                        <span className="flex-shrink-0 text-muted-foreground sm:w-24">
                                             Type
                                         </span>
                                         <span className="min-w-0 text-foreground">
@@ -304,8 +360,8 @@ const ProjectCard = ({ project }) => {
                                         </span>
                                     </div>
                                     {project.architecture && (
-                                        <div className="flex items-start gap-4">
-                                            <span className="w-24 flex-shrink-0 text-muted-foreground">
+                                        <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+                                            <span className="flex-shrink-0 text-muted-foreground sm:w-24">
                                                 Architecture
                                             </span>
                                             <span className="min-w-0 break-words font-mono text-xs text-foreground">
@@ -315,35 +371,55 @@ const ProjectCard = ({ project }) => {
                                     )}
                                 </div>
 
-                                {/* Tabs */}
+                                {/* Tabs: icon-only inactive + expanding active label on mobile, full labels on sm+ */}
                                 <div
                                     ref={tabsRef}
                                     data-project-tabs="true"
-                                    className="mb-[var(--density-space-5)] flex flex-wrap items-center gap-[var(--density-space-2)] border-b border-border/60 pb-1.5"
+                                    className="mb-[var(--density-space-5)] flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-border/60 pb-1.5 sm:gap-[var(--density-space-2)]"
                                     role="tablist"
                                     aria-label="Project sections"
                                 >
                                     {TAB_ITEMS.map((tab) => {
                                         const isActive = activeTab === tab.id;
+                                        const TabIcon = tab.icon;
+                                        const countLabel =
+                                            tab.id === "screenshots" && screenshots.length > 0
+                                                ? ` (${screenshots.length})`
+                                                : "";
                                         return (
                                             <button
                                                 key={tab.id}
                                                 type="button"
                                                 role="tab"
                                                 aria-selected={isActive}
+                                                aria-label={`${tab.label}${countLabel}`}
+                                                title={`${tab.label}${countLabel}`}
                                                 onClick={() => switchTab(tab.id)}
-                                                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                                                className={`inline-flex flex-shrink-0 items-center justify-center rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 ${
                                                     isActive
                                                         ? "bg-secondary font-semibold text-foreground"
-                                                        : "text-muted-foreground hover:text-foreground"
+                                                        : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
                                                 }`}
                                             >
-                                                <span>{tab.label}</span>
-                                                {tab.id === "screenshots" && screenshots.length > 0 && (
-                                                    <span className="font-mono text-[10px] text-muted-foreground/70">
-                                                        ({screenshots.length})
+                                                <TabIcon className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+                                                <span
+                                                    className={`grid transition-[grid-template-columns,opacity] duration-200 ease-out motion-reduce:transition-none sm:grid-cols-[1fr] sm:opacity-100 ${
+                                                        isActive
+                                                            ? "grid-cols-[1fr] opacity-100"
+                                                            : "grid-cols-[0fr] opacity-0"
+                                                    }`}
+                                                >
+                                                    <span className="overflow-hidden whitespace-nowrap">
+                                                        <span className="inline-flex items-center gap-1 pl-1.5">
+                                                            <span>{tab.label}</span>
+                                                            {tab.id === "screenshots" && screenshots.length > 0 && (
+                                                                <span className="font-mono text-[10px] text-muted-foreground/70">
+                                                                    ({screenshots.length})
+                                                                </span>
+                                                            )}
+                                                        </span>
                                                     </span>
-                                                )}
+                                                </span>
                                             </button>
                                         );
                                     })}

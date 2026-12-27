@@ -369,22 +369,43 @@ const About = () => {
             <div className="pt-[var(--density-space-6)]" id="skills">
                 <h3 className="text-[length:var(--density-text-h3)] font-semibold mb-[var(--density-space-4)] text-foreground">Skills</h3>
 
-                {/* Scrollable Tabs */}
-                <div className="flex overflow-x-auto hide-scrollbar gap-[var(--density-space-1-5)] mb-[var(--density-space-4)] pb-2 border-b border-border/40">
+                {/* Category Tabs: icon-only inactive + expanding active label on mobile, full labels on sm+ */}
+                <div
+                    role="tablist"
+                    aria-label="Skill categories"
+                    className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 sm:gap-[var(--density-space-1-5)] mb-[var(--density-space-4)] pb-2 border-b border-border/40"
+                >
                     {aboutData.skills.map((skillGroup) => {
                         const isActive = activeSkillGroup === skillGroup.category;
                         const IconComponent = categoryIcons[skillGroup.category] || Server;
                         return (
                             <button
                                 key={skillGroup.category}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                aria-label={skillGroup.category}
+                                title={skillGroup.category}
                                 onClick={() => setActiveSkillGroup(skillGroup.category)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[length:var(--density-text-copy)] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
+                                className={`inline-flex flex-shrink-0 items-center justify-center px-2 sm:px-3 py-1.5 text-[length:var(--density-text-copy)] whitespace-nowrap rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive
                                         ? 'bg-foreground text-background font-medium shadow-sm'
                                         : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground border border-transparent'
                                     }`}
                             >
-                                <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-background' : 'text-muted-foreground'}`} />
-                                <span>{skillGroup.category}</span>
+                                <IconComponent
+                                    aria-hidden="true"
+                                    className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-background' : 'text-muted-foreground'}`}
+                                />
+                                <span
+                                    className={`grid transition-[grid-template-columns,opacity] duration-200 ease-out motion-reduce:transition-none sm:grid-cols-[1fr] sm:opacity-100 ${isActive
+                                            ? 'grid-cols-[1fr] opacity-100'
+                                            : 'grid-cols-[0fr] opacity-0'
+                                        }`}
+                                >
+                                    <span className="overflow-hidden whitespace-nowrap">
+                                        <span className="pl-1.5">{skillGroup.category}</span>
+                                    </span>
+                                </span>
                             </button>
                         );
                     })}
