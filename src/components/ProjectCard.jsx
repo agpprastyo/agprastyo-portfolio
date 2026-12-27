@@ -222,7 +222,7 @@ const ProjectCard = ({ project }) => {
                 createPortal(
                     <div
                         className={`fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm transition-all duration-200 motion-reduce:transition-none ${
-                            isFullscreen ? "p-0" : "p-4 sm:p-6"
+                            isFullscreen ? "!items-stretch p-0" : "p-4 sm:p-6"
                         }`}
                         onClick={closeModal}
                         role="presentation"
@@ -231,7 +231,7 @@ const ProjectCard = ({ project }) => {
                             ref={modalScrollRef}
                             className={`smooth-scroll relative flex w-full flex-col overflow-y-auto bg-background shadow-2xl animate-in fade-in zoom-in-95 duration-200 transition-all motion-reduce:transition-none ${
                                 isFullscreen
-                                    ? "h-screen max-h-none max-w-none rounded-none border-0"
+                                    ? "h-full max-h-full max-w-none rounded-none border-0"
                                     : "max-h-[85vh] max-w-3xl rounded-xl border border-border/50"
                             }`}
                             onClick={(event) => event.stopPropagation()}
