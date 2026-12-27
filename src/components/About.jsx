@@ -95,7 +95,7 @@ const SkillBadge = ({ name, desc }) => {
                 id={tooltipId}
                 role="tooltip"
                 style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
-                className={`pointer-events-none absolute z-[120] w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal text-left px-3 py-2 text-[12px] font-medium leading-snug text-primary-foreground bg-foreground rounded-md shadow-lg border border-background/10 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100 ${isTooltipOpen ? "opacity-100" : "opacity-0"}`}
+                className={`pointer-events-none absolute z-[120] w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal text-left px-3 py-2 text-[12px] font-medium leading-snug text-primary-foreground bg-foreground rounded-md shadow-lg border border-background/10 transition-opacity duration-150 ${isTooltipOpen ? "block opacity-100" : "hidden opacity-0"}`}
             >
                 {desc}
                 <span
