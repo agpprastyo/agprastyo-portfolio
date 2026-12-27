@@ -56,8 +56,8 @@
         --density-page-bottom: 6rem;
         --density-home-cover: 9rem;
         --density-home-cover-md: 12rem;
-        --density-hero-pull: 3.5rem;
-        --density-hero-pull-md: 4rem;
+        --density-hero-pull: -3.5rem;
+        --density-hero-pull-md: -4rem;
         --density-avatar: 6rem;
         --density-avatar-md: 8rem;
         --density-modal-cover-mobile: 8rem;
@@ -246,7 +246,7 @@
         --density-grid-gap: 0.75rem;
         --density-page-bottom: 3.5rem;
         --density-home-cover-md: 9.5rem;
-        --density-hero-pull-md: 3rem;
+        --density-hero-pull-md: -3rem;
         --density-avatar-md: 6.75rem;
         --density-modal-cover: 9rem;
         --density-modal-pull: -2.25rem;
