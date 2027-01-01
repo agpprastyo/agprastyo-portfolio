@@ -16,6 +16,10 @@ describe("animasi diagram arsitektur", () => {
         assert.ok(css.includes("animate-flow-fade-up"), "harus memiliki utilitas fade-up grup");
         assert.ok(css.includes("animate-flow-dot"), "harus memiliki utilitas titik konektor");
         assert.ok(css.includes("forwards"), "grup harus tetap tampil setelah fade-in");
+        assert.ok(
+            css.includes("translate(-50%, 0)") && css.includes("translate(-50%, 34px)"),
+            "titik konektor harus tetap terpusat saat bergerak turun"
+        );
     });
 
     it("mematikan seluruh animasi saat prefers-reduced-motion: reduce", () => {

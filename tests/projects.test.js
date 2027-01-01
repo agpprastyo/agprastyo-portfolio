@@ -426,6 +426,9 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(diagram, /text-foreground/);
     assert.match(diagram, /border-border/);
     assert.match(diagram, /min-w-0/);
+    assert.match(diagram, /animate-flow-fade-up/);
+    assert.match(diagram, /animate-flow-dot/);
+    assert.match(diagram, /data-architecture-flow-dot="true"/);
   });
 
   it("keeps the v2 Mermaid renderer intact for the v2 dashboard", () => {
@@ -464,16 +467,16 @@ describe("v1 stays on shared project data and renderers", () => {
     const layout = readRepoFile("src/components/Layout.jsx");
     const home = readRepoFile("src/components/Home.jsx");
 
-    assert.doesNotMatch(layout, /max-w-5xl/);
+    assert.doesNotMatch(layout, /max-w-4xl/);
     assert.match(layout, /w-full min-h-full/);
 
     const coverIndex = home.indexOf("Notion Cover Header");
     const contentIndex = home.indexOf("Content Container");
     assert.ok(coverIndex > -1 && contentIndex > coverIndex);
-    assert.match(home, /max-w-5xl w-full mx-auto/);
+    assert.match(home, /max-w-4xl w-full mx-auto/);
     assert.ok(
-      home.indexOf("max-w-5xl") > coverIndex,
-      "the cover header must not sit inside the max-w-5xl content wrapper"
+      home.indexOf("max-w-4xl") > coverIndex,
+      "the cover header must not sit inside the max-w-4xl content wrapper"
     );
   });
 
@@ -481,7 +484,14 @@ describe("v1 stays on shared project data and renderers", () => {
     const home = readRepoFile("src/components/Home.jsx");
     assert.doesNotMatch(home, /\/\/\s*0[123]\s*(about|projects|contact)/i);
     assert.doesNotMatch(home, /"\/\/ 0[123]/);
-    assert.match(home, /max-w-5xl/);
+    assert.match(home, /max-w-4xl/);
+  });
+
+  it("keeps the hero title safely bounded and wrapping at every viewport and font", () => {
+    const home = readRepoFile("src/components/Home.jsx");
+
+    assert.match(home, /<h1 className="[^"]*w-fit max-w-full[^"]*break-words[^"]*text-balance[^"]*leading-\[1\.1\][^"]*"/);
+    assert.match(home, /text-\[length:var\(--density-text-h1\)\] md:text-\[length:var\(--density-text-h1-md\)\]/);
   });
 
   it("renders the resume split button with a primary download and an accessible menu", () => {

@@ -86,7 +86,7 @@ const Home = () => {
             </div>
 
             {/* Content Container */}
-            <div className="max-w-5xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-[var(--density-page-bottom)] relative mt-[var(--density-hero-pull)] md:mt-[var(--density-hero-pull-md)]">
+            <div className="max-w-4xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-[var(--density-page-bottom)] relative mt-[var(--density-hero-pull)] md:mt-[var(--density-hero-pull-md)]">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
                 <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-[var(--density-block-gap)] gap-[var(--density-item-gap)]">
@@ -101,7 +101,7 @@ const Home = () => {
                         </div>
 
                         {/* Page Title */}
-                        <h1 className="text-[length:var(--density-text-h1)] md:text-[length:var(--density-text-h1-md)] font-bold tracking-tight mb-[var(--density-gap)] text-foreground">
+                        <h1 className="w-fit max-w-full break-words text-balance text-[length:var(--density-text-h1)] md:text-[length:var(--density-text-h1-md)] font-bold leading-[1.1] tracking-tight mb-[var(--density-gap)] text-foreground">
                             Agung Prasetyo
                         </h1>
                         <p className="text-muted-foreground text-[length:var(--density-text-lead)] md:text-[length:var(--density-text-lead-md)] mb-4 border-l-2 border-primary/50 pl-3 leading-relaxed">
