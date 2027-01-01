@@ -271,14 +271,15 @@ const ProjectCard = ({ project }) => {
                                         />
                                     </>
                                 )}
-                                <div className="relative z-10 flex items-center gap-2">
+                                <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-background/80 via-background/25 to-transparent" aria-hidden="true" />
+                                <div className="relative z-10 flex items-center gap-1 rounded-full border border-border/60 bg-background/95 p-1 shadow-md backdrop-blur-md">
                                     <button
                                         type="button"
                                         onClick={(event) => {
                                             event.stopPropagation();
                                             setIsFullscreen((prev) => !prev);
                                         }}
-                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         aria-label={
                                             isFullscreen
                                                 ? "Exit full screen"
@@ -299,7 +300,7 @@ const ProjectCard = ({ project }) => {
                                             event.stopPropagation();
                                             closeModal();
                                         }}
-                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border/50 bg-background/60 backdrop-blur-md transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         aria-label="Close project details"
                                         title="Close"
                                     >

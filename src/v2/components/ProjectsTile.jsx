@@ -1,43 +1,26 @@
 import { useState } from "react";
 import { BentoCard } from "./BentoCard";
 import { ExternalLink, Github, ArrowRight } from "lucide-react";
+import { PROJECTS } from "../../data/projects";
 
-const projects = [
-    {
-        id: "pos-kasir",
-        title: "POS KASIR",
-        badge: "CLOUDFLARE // HONO",
-        accent: "bg-[#38bdf8]", // Sky Blue
-        tagColor: "border-[#38bdf8] text-[#38bdf8]",
-        summary: "Serverless POS platform on Cloudflare Edge (Workers, D1, KV, R2, Durable Objects) with Better Auth RBAC, Midtrans QRIS payments, and real-time multi-cashier sync.",
-        highlights: [
-            "Cloudflare Edge (Workers, D1, KV, R2, Pages) with Better Auth RBAC",
-            "Multi-variant inventory management, shift reconciliation, and Midtrans QRIS",
-            "Real-time multi-cashier order sync via Durable Objects (OrderSyncDO)",
-            "ESC/POS thermal receipt printing over network and Web Bluetooth"
-        ],
-        stack: ["Hono", "React 19", "D1", "KV", "R2", "Durable Objects", "Better Auth"],
-        github: "https://github.com/agpprastyo/POS-kasir",
-        demo: "https://lokakas.agprastyo.com"
-    },
-    {
-        id: "kinetiq",
-        title: "KINETIQ",
-        badge: "GO // FIBER",
-        accent: "bg-[#f43f5e]", // Rose Red
-        tagColor: "border-[#f43f5e] text-[#f43f5e]",
-        summary: "Open-source event telemetry and product analytics engine in Go (Fiber) with Redis Streams queueing, PostgreSQL/TimescaleDB, and a multi-tenant SvelteKit 5 dashboard.",
-        highlights: [
-            "High-throughput event ingestion in Go (Fiber) with Redis Streams",
-            "Batch consumer workers writing to PostgreSQL/TimescaleDB",
-            "Multi-tenant SvelteKit 5 dashboard with funnels & retention tracking",
-            "Project-scoped API keys, RBAC & HMAC-signed webhooks with retries"
-        ],
-        stack: ["Go", "Fiber", "TimescaleDB", "Redis Streams", "SvelteKit 5", "Docker"],
-        github: "https://github.com/agpprastyo/kinetiq",
-        demo: null
-    }
-];
+const DISPLAY_OVERRIDES = {
+    lokakas: { title: "LOKAKAS", badge: "CLOUDFLARE // HONO" },
+    kinetiq: { title: "KINETIQ", badge: "GO // FIBER" }
+};
+
+const projects = PROJECTS.map((project) => ({
+    id: project.id,
+    title: DISPLAY_OVERRIDES[project.id]?.title ?? project.name.toUpperCase(),
+    badge: DISPLAY_OVERRIDES[project.id]?.badge ?? project.badge.toUpperCase(),
+    accent: project.accent,
+    tagColor: project.tagColor,
+    summary: project.summary,
+    highlights: project.highlights,
+    stack: project.stack,
+    github: project.githubUrl,
+    demo: project.demoUrl,
+    demoLabel: project.demoLabel || "Live Demo"
+}));
 
 export const ProjectsTile = () => {
     const [selectedIdx, setSelectedIdx] = useState(0);
@@ -130,7 +113,7 @@ export const ProjectsTile = () => {
                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#38bdf8] text-black font-black border border-black uppercase transition-all shadow-[2px_2px_0px_0px_#ffffff] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none"
                             >
                                 <ExternalLink className="w-3 h-3 stroke-[3]" />
-                                <span>LIVE DEMO</span>
+                                <span>{active.demoLabel.toUpperCase()}</span>
                             </a>
                         )}
                     </div>

@@ -435,6 +435,31 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(v2Tile, /MermaidDiagram/);
   });
 
+  it("keeps the v2 projects tile synced with the shared project data", () => {
+    const v2Tile = readRepoFile("src/v2/components/ProjectsTile.jsx");
+
+    assert.match(v2Tile, /from "\.\.\/\.\.\/data\/projects"/);
+    assert.match(v2Tile, /PROJECTS\.map/);
+    assert.match(v2Tile, /project\.demoUrl/);
+    assert.match(v2Tile, /project\.demoLabel/);
+    assert.match(v2Tile, /project\.githubUrl/);
+    assert.doesNotMatch(v2Tile, /pos-kasir/);
+    assert.doesNotMatch(v2Tile, /kasir\.agprastyo\.com/);
+  });
+
+  it("keeps mobile utility controls in flow over the cover instead of fixed over page text", () => {
+    const layout = readRepoFile("src/components/Layout.jsx");
+
+    assert.match(layout, /absolute top-4 right-4 md:fixed md:top-6 md:right-12/);
+  });
+
+  it("keeps project modal cover controls legible over cover art on mobile", () => {
+    const projectCard = readRepoFile("src/components/ProjectCard.jsx");
+
+    assert.match(projectCard, /bg-gradient-to-b from-background\/80/);
+    assert.match(projectCard, /bg-background\/95/);
+  });
+
   it("keeps the home cover full-bleed edge-to-edge while centering the content column", () => {
     const layout = readRepoFile("src/components/Layout.jsx");
     const home = readRepoFile("src/components/Home.jsx");
