@@ -426,6 +426,9 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(diagram, /text-foreground/);
     assert.match(diagram, /border-border/);
     assert.match(diagram, /min-w-0/);
+    assert.match(diagram, /animate-flow-fade-up/);
+    assert.match(diagram, /animate-flow-dot/);
+    assert.match(diagram, /data-architecture-flow-dot="true"/);
   });
 
   it("keeps the v2 Mermaid renderer intact for the v2 dashboard", () => {
@@ -435,20 +438,45 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(v2Tile, /MermaidDiagram/);
   });
 
+  it("keeps the v2 projects tile synced with the shared project data", () => {
+    const v2Tile = readRepoFile("src/v2/components/ProjectsTile.jsx");
+
+    assert.match(v2Tile, /from "\.\.\/\.\.\/data\/projects"/);
+    assert.match(v2Tile, /PROJECTS\.map/);
+    assert.match(v2Tile, /project\.demoUrl/);
+    assert.match(v2Tile, /project\.demoLabel/);
+    assert.match(v2Tile, /project\.githubUrl/);
+    assert.doesNotMatch(v2Tile, /pos-kasir/);
+    assert.doesNotMatch(v2Tile, /kasir\.agprastyo\.com/);
+  });
+
+  it("keeps mobile utility controls in flow over the cover instead of fixed over page text", () => {
+    const layout = readRepoFile("src/components/Layout.jsx");
+
+    assert.match(layout, /absolute top-4 right-4 md:fixed md:top-6 md:right-12/);
+  });
+
+  it("keeps project modal cover controls legible over cover art on mobile", () => {
+    const projectCard = readRepoFile("src/components/ProjectCard.jsx");
+
+    assert.match(projectCard, /bg-gradient-to-b from-background\/80/);
+    assert.match(projectCard, /bg-background\/95/);
+  });
+
   it("keeps the home cover full-bleed edge-to-edge while centering the content column", () => {
     const layout = readRepoFile("src/components/Layout.jsx");
     const home = readRepoFile("src/components/Home.jsx");
 
-    assert.doesNotMatch(layout, /max-w-5xl/);
+    assert.doesNotMatch(layout, /max-w-4xl/);
     assert.match(layout, /w-full min-h-full/);
 
     const coverIndex = home.indexOf("Notion Cover Header");
     const contentIndex = home.indexOf("Content Container");
     assert.ok(coverIndex > -1 && contentIndex > coverIndex);
-    assert.match(home, /max-w-5xl w-full mx-auto/);
+    assert.match(home, /max-w-4xl w-full mx-auto/);
     assert.ok(
-      home.indexOf("max-w-5xl") > coverIndex,
-      "the cover header must not sit inside the max-w-5xl content wrapper"
+      home.indexOf("max-w-4xl") > coverIndex,
+      "the cover header must not sit inside the max-w-4xl content wrapper"
     );
   });
 
@@ -456,7 +484,14 @@ describe("v1 stays on shared project data and renderers", () => {
     const home = readRepoFile("src/components/Home.jsx");
     assert.doesNotMatch(home, /\/\/\s*0[123]\s*(about|projects|contact)/i);
     assert.doesNotMatch(home, /"\/\/ 0[123]/);
-    assert.match(home, /max-w-5xl/);
+    assert.match(home, /max-w-4xl/);
+  });
+
+  it("keeps the hero title safely bounded and wrapping at every viewport and font", () => {
+    const home = readRepoFile("src/components/Home.jsx");
+
+    assert.match(home, /<h1 className="[^"]*w-fit max-w-full[^"]*break-words[^"]*text-balance[^"]*leading-\[1\.1\][^"]*"/);
+    assert.match(home, /text-\[length:var\(--density-text-h1\)\] md:text-\[length:var\(--density-text-h1-md\)\]/);
   });
 
   it("renders the resume split button with a primary download and an accessible menu", () => {

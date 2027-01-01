@@ -32,14 +32,6 @@ const LAYER_ACCENTS = [
     }
 ];
 
-const getNodeGridClass = (count) => {
-    if (count >= 3) return "grid-cols-1 min-[420px]:grid-cols-2";
-    if (count === 2) return "grid-cols-1 min-[420px]:grid-cols-2";
-    return "grid-cols-1";
-};
-
-const getStepGridClass = (count) => (count >= 3 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1");
-
 const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
     if (!architecture) return null;
 
@@ -54,102 +46,136 @@ const ArchitectureDiagram = ({ architecture, accent = "bg-foreground" }) => {
             )}
 
             {layers.length > 0 && (
-                <div className="min-w-0 rounded-xl border border-border bg-secondary/30 p-3 shadow-sm sm:p-5">
-                    <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-                        <div className="min-w-0">
-                            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground/90">
-                                Architecture map
-                            </p>
-                            {name && (
-                                <h4 className="mt-0.5 text-sm font-semibold text-foreground">{name}</h4>
-                            )}
+                <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-secondary/20 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border/60 bg-background/70 px-3 py-3 sm:px-5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-border/70 bg-secondary/60 text-foreground/75">
+                                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                                    System flow
+                                </p>
+                                {name && (
+                                    <h4 className="break-words text-[13px] font-semibold leading-snug text-foreground">
+                                        {name}
+                                    </h4>
+                                )}
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[11px] font-medium text-foreground/90">
-                            <span className={`h-2.5 w-2.5 rounded-full ${accent}`} aria-hidden="true" />
-                            <span>read top to bottom</span>
+                        <div className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-background px-2.5 py-1 font-mono text-[10px] font-medium text-muted-foreground">
+                            <span className={`h-1.5 w-1.5 rounded-full ${accent}`} aria-hidden="true" />
+                            <span>{layers.length} layers · top to bottom</span>
                         </div>
                     </div>
 
-                    <div className="min-w-0">
-                        {layers.map((layer, layerIndex) => {
-                            const LayerIcon = LAYER_ICONS[layer.icon] || Server;
-                            const nodes = layer.nodes || [];
-                            const layerAccent = LAYER_ACCENTS[layerIndex % LAYER_ACCENTS.length];
+                    <div className="min-w-0 p-3 sm:p-5">
+                        <div className="min-w-0">
+                            {layers.map((layer, layerIndex) => {
+                                const LayerIcon = LAYER_ICONS[layer.icon] || Server;
+                                const nodes = layer.nodes || [];
+                                const layerAccent = LAYER_ACCENTS[layerIndex % LAYER_ACCENTS.length];
 
-                            return (
-                                <div
-                                    key={layer.id || layer.title}
-                                    className="min-w-0 animate-flow-fade-up"
-                                    style={{ animationDelay: `${layerIndex * 100}ms` }}
-                                >
-                                    <div data-architecture-layer="true" className="relative overflow-hidden rounded-lg border border-border bg-background p-3 pl-4 shadow-sm dark:bg-secondary/50 sm:p-4 sm:pl-5">
-                                        <span
-                                            className={`absolute inset-y-0 left-0 w-[3px] ${layerAccent.bar}`}
-                                            aria-hidden="true"
-                                        />
-                                        <div className="mb-3 flex items-center gap-2">
-                                            <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md border ${layerAccent.icon}`}>
-                                                <LayerIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                                            </span>
-                                            <h4 className="text-[11px] font-bold uppercase tracking-wider text-foreground">
-                                                {layer.title}
-                                            </h4>
-                                        </div>
-
-                                        <ul className={`grid min-w-0 gap-2 ${getNodeGridClass(nodes.length)}`}>
-                                            {nodes.map((node) => (
-                                                <li
-                                                    key={node.title}
-                                                    data-architecture-node="true"
-                                                    className="min-w-0 rounded-md border border-border bg-secondary/50 px-3 py-2.5 shadow-sm dark:bg-secondary/90"
-                                                >
-                                                    <p className="break-words text-[13px] font-semibold leading-snug text-foreground">
-                                                        {node.title}
-                                                    </p>
-                                                    {node.detail && (
-                                                        <p className="mt-1 break-words font-mono text-xs leading-snug text-foreground/75">
-                                                            {node.detail}
-                                                        </p>
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    {layerIndex < layers.length - 1 && (
-                                        <div className="relative flex flex-col items-center py-1.5">
-                                            <span className="h-3 border-l border-foreground/40" aria-hidden="true" />
-                                            <span data-architecture-link="true" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-medium text-foreground/80 shadow-sm">
-                                                <ArrowDown className="h-3.5 w-3.5 flex-shrink-0 text-foreground/70" aria-hidden="true" />
-                                                <span>{links[layerIndex]?.label || "next"}</span>
-                                            </span>
-                                            <span className="h-3 border-l border-foreground/40" aria-hidden="true" />
+                                return (
+                                    <div
+                                        key={layer.id || layer.title}
+                                        className="min-w-0 animate-flow-fade-up"
+                                        style={{ animationDelay: `${layerIndex * 90}ms` }}
+                                    >
+                                        <div
+                                            data-architecture-layer="true"
+                                            className="relative min-w-0 overflow-hidden rounded-lg border border-border bg-background shadow-sm"
+                                        >
                                             <span
-                                                data-architecture-flow-dot="true"
+                                                className={`absolute inset-y-0 left-0 w-[3px] ${layerAccent.bar}`}
                                                 aria-hidden="true"
-                                                className={`animate-flow-dot block absolute -top-1 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full ${layerAccent.bar}`}
                                             />
+                                            <div className="grid min-w-0 grid-cols-1 gap-3 p-3 pl-4 sm:grid-cols-[minmax(140px,180px)_minmax(0,1fr)] sm:items-center sm:gap-4 sm:p-4 sm:pl-5">
+                                                <div className="flex min-w-0 items-center gap-2.5">
+                                                    <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border ${layerAccent.icon}`}>
+                                                        <LayerIcon className="h-4 w-4" aria-hidden="true" />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                                                            Layer {String(layerIndex + 1).padStart(2, "0")}
+                                                        </p>
+                                                        <h4 className="break-words text-[13px] font-semibold leading-snug text-foreground">
+                                                            {layer.title}
+                                                        </h4>
+                                                    </div>
+                                                </div>
+
+                                                <ul className="grid min-w-0 grid-cols-1 min-[420px]:grid-cols-2 gap-1.5">
+                                                    {nodes.map((node) => (
+                                                        <li
+                                                            key={node.title}
+                                                            data-architecture-node="true"
+                                                            title={node.detail || node.title}
+                                                            className="flex min-w-0 items-start gap-2 rounded-md border border-border/70 bg-secondary/40 px-2.5 py-2 shadow-xs transition-colors hover:border-border hover:bg-secondary/70 dark:bg-secondary/60"
+                                                        >
+                                                            <span
+                                                                className={`mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full ${layerAccent.bar}`}
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span className="min-w-0 break-words text-[12px] font-medium leading-snug text-foreground">
+                                                                {node.title}
+                                                                {node.detail && (
+                                                                    <span className="sr-only">: {node.detail}</span>
+                                                                )}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
                                         </div>
-                                    )}
-                                </div>
-                            );
-                        })}
+
+                                        {layerIndex < layers.length - 1 && (
+                                            <div className="flex min-w-0 justify-center py-1.5">
+                                                <div className="relative flex h-9 w-full min-w-0 items-center justify-center">
+                                                    <span
+                                                        className="absolute left-1/2 top-0 h-full -translate-x-1/2 border-l border-dashed border-border"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span
+                                                        data-architecture-flow-dot="true"
+                                                        aria-hidden="true"
+                                                        className={`animate-flow-dot absolute left-1/2 top-0 block h-1.5 w-1.5 rounded-full ${layerAccent.bar} shadow-sm`}
+                                                    />
+                                                    <span
+                                                        data-architecture-link="true"
+                                                        className="relative z-10 inline-flex max-w-[calc(100%-0.5rem)] items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-medium text-foreground/80 shadow-sm"
+                                                    >
+                                                        <ArrowDown className="h-3 w-3 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                        <span className="truncate">{links[layerIndex]?.label || "next"}</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
             )}
 
             {steps.length > 0 && (
-                <div className="min-w-0 rounded-xl border border-border bg-secondary/30 p-3 shadow-sm dark:bg-secondary/40 sm:p-4">
-                    <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground/80">
-                        In one request
-                    </p>
-                    <ol className={`grid min-w-0 gap-2 ${getStepGridClass(steps.length)}`}>
+                <div className="min-w-0 rounded-xl border border-border bg-secondary/20 p-3 shadow-sm dark:bg-secondary/40 sm:p-4">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                            In one request
+                        </p>
+                        <span className="font-mono text-[10px] text-muted-foreground">
+                            {steps.length} steps
+                        </span>
+                    </div>
+                    <ol className="grid min-w-0 grid-cols-1 sm:grid-cols-2 gap-2">
                         {steps.map((step, index) => (
                             <li
                                 key={index}
-                                className="flex min-w-0 items-start gap-2 rounded-md border border-border bg-background px-3 py-2 shadow-sm dark:border-foreground/20 dark:bg-secondary/70"
+                                className="flex min-w-0 items-start gap-2 rounded-md border border-border/70 bg-background px-3 py-2 shadow-sm dark:border-foreground/20 dark:bg-secondary/70"
                             >
-                                <span className="mt-0.5 inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 font-mono text-[11px] font-semibold text-foreground/85 dark:bg-background">
+                                <span className="mt-0.5 inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full border border-border bg-secondary/70 font-mono text-[10px] font-semibold text-foreground/85 dark:bg-background">
                                     {index + 1}
                                 </span>
                                 <span className="min-w-0 text-[12px] leading-snug text-foreground/90">
