@@ -536,7 +536,7 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(about, /download=\{resumeFilename\}/);
     assert.match(
       about,
-      /https:\/\/assets\.agprastyo\.com\/Agung_Prasetyo_Backend_Engineer_Resume\.pdf/
+      /https:\/\/assets\.agprastyo\.com\/Agung_Prasetyo_Software_Engineer_Resume\.pdf/
     );
     assert.match(about, /aria-haspopup="menu"/);
     assert.match(about, /aria-expanded=\{isResumeMenuOpen\}/);

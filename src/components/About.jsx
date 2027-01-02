@@ -113,9 +113,9 @@ const SkillBadge = ({ name, desc }) => {
 };
 
 const About = () => {
-    const resumeUrl = "https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf";
+    const resumeUrl = "https://assets.agprastyo.com/Agung_Prasetyo_Software_Engineer_Resume.pdf";
     const resumeDownloadUrl = "/api/resume";
-    const resumeFilename = "Agung_Prasetyo_Backend_Engineer_Resume.pdf";
+    const resumeFilename = "Agung_Prasetyo_Software_Engineer_Resume.pdf";
 
     const aboutData = {
         summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js / TypeScript** microservices. Previously delivered production features across distributed services at Dealls, owning the full lifecycle from API design and PostgreSQL/MongoDB optimization to Redis caching, automated testing (Testcontainers, mockgen), and Helm/ArgoCD deployment. Experienced in building resilient RESTful APIs, WebSockets, and tiered rate limiting, with **Claude Code** integrated into daily agentic development workflows.",
