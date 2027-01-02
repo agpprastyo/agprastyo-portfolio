@@ -405,4 +405,109 @@ describe("POST /api/contact", () => {
     const data = await res.json();
     assert.equal(data.ok, false);
   });
+
+  it("returns 403 when Origin header is not an allowed host", async () => {
+    let fetchCalled = false;
+    globalThis.fetch = async () => {
+      fetchCalled = true;
+      return new Response("{}", { status: 200 });
+    };
+
+    const res = await onRequestPost({
+      request: createRequest(VALID_PAYLOAD, false, {
+        Origin: "https://evil.example.com",
+      }),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 403);
+    assert.equal(fetchCalled, false);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+    assert.match(data.error, /origin/i);
+  });
+
+  it("returns 400 when message is shorter than 5 characters", async () => {
+    const res = await onRequestPost({
+      request: createRequest({
+        ...VALID_PAYLOAD,
+        message: "hi!",
+      }),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 400);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+    assert.match(data.error, /at least 5 characters/i);
+  });
+
+  it("returns 403 when Turnstile action does not match", async () => {
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          action: "other-action",
+          hostname: "agprastyo.com",
+        }),
+        { status: 200 }
+      );
+
+    const res = await onRequestPost({
+      request: createRequest(VALID_PAYLOAD),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 403);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+  });
+
+  it("returns 403 when Turnstile hostname does not match", async () => {
+    globalThis.fetch = async () =>
+      new Response(
+        JSON.stringify({
+          success: true,
+          action: "turnstile-spin-v1",
+          hostname: "attacker.example.com",
+        }),
+        { status: 200 }
+      );
+
+    const res = await onRequestPost({
+      request: createRequest(VALID_PAYLOAD),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 403);
+    const data = await res.json();
+    assert.equal(data.ok, false);
+  });
+
+  it("allows matching Pages preview origin and Turnstile action/hostname", async () => {
+    globalThis.fetch = async (url) => {
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: "turnstile-spin-v1",
+            hostname: "abc123.agprastyo-portfolio.pages.dev",
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ id: "email_preview" }), { status: 200 });
+    };
+
+    const res = await onRequestPost({
+      request: createRequest(VALID_PAYLOAD, false, {
+        Origin: "https://abc123.agprastyo-portfolio.pages.dev",
+      }),
+      env: VALID_ENV,
+    });
+
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.ok, true);
+  });
 });

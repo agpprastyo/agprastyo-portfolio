@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Badge } from "./ui/badge";
-import { Download, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap } from 'lucide-react';
+import { Download, Eye, Info, Server, Database, ShieldCheck, Cloud, CheckCircle2, Layout, Briefcase, GraduationCap, ChevronDown } from 'lucide-react';
 import { Button } from "./ui/button";
 
 const categoryIcons = {
@@ -12,8 +12,110 @@ const categoryIcons = {
     "Frontend": Layout,
 };
 
+const SkillBadge = ({ name, desc }) => {
+    const badgeRef = useRef(null);
+    const tooltipRef = useRef(null);
+    const tooltipId = useId();
+    const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+    const [tooltipPosition, setTooltipPosition] = useState({
+        left: 0,
+        top: 0,
+        arrowLeft: 0,
+        placement: "top",
+    });
+
+    useLayoutEffect(() => {
+        if (!isTooltipOpen) return undefined;
+
+        const updatePosition = () => {
+            const badge = badgeRef.current;
+            const tooltip = tooltipRef.current;
+            if (!badge || !tooltip) return;
+
+            const badgeRect = badge.getBoundingClientRect();
+            const tooltipWidth = tooltip.offsetWidth;
+            const tooltipHeight = tooltip.offsetHeight;
+            const viewportWidth = window.innerWidth;
+            const gutter = 12;
+            const gap = 8;
+            const badgeCenter = badgeRect.left + badgeRect.width / 2;
+            const idealLeft = badgeCenter - tooltipWidth / 2;
+            const clampedLeft = Math.max(
+                gutter,
+                Math.min(idealLeft, viewportWidth - gutter - tooltipWidth)
+            );
+            const placement =
+                badgeRect.top - tooltipHeight - gap >= gutter ? "top" : "bottom";
+            const top =
+                placement === "top"
+                    ? badgeRect.top - tooltipHeight - gap
+                    : badgeRect.bottom + gap;
+            const arrowLeft = Math.max(
+                14,
+                Math.min(badgeCenter - clampedLeft, tooltipWidth - 14)
+            );
+
+            setTooltipPosition({
+                left: clampedLeft - badgeRect.left,
+                top: top - badgeRect.top,
+                arrowLeft,
+                placement,
+            });
+        };
+
+        updatePosition();
+        window.addEventListener("resize", updatePosition);
+        window.addEventListener("scroll", updatePosition, true);
+        return () => {
+            window.removeEventListener("resize", updatePosition);
+            window.removeEventListener("scroll", updatePosition, true);
+        };
+    }, [isTooltipOpen]);
+
+    return (
+        <div
+            ref={badgeRef}
+            data-skill-badge="true"
+            className="group/tip relative rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            tabIndex={0}
+            aria-describedby={tooltipId}
+            onMouseEnter={() => setIsTooltipOpen(true)}
+            onMouseLeave={() => setIsTooltipOpen(false)}
+            onFocus={() => setIsTooltipOpen(true)}
+            onBlur={() => setIsTooltipOpen(false)}
+        >
+            <Badge
+                variant="outline"
+                className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
+            >
+                {name}
+            </Badge>
+            <span
+                ref={tooltipRef}
+                id={tooltipId}
+                role="tooltip"
+                style={{ left: tooltipPosition.left, top: tooltipPosition.top }}
+                className={`pointer-events-none absolute z-[120] w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal text-left px-3 py-2 text-[12px] font-medium leading-snug text-primary-foreground bg-foreground rounded-md shadow-lg border border-background/10 transition-opacity duration-150 ${isTooltipOpen ? "block opacity-100" : "hidden opacity-0"}`}
+            >
+                {desc}
+                <span
+                    aria-hidden="true"
+                    style={{ left: tooltipPosition.arrowLeft }}
+                    className={`absolute -translate-x-1/2 border-[6px] border-transparent ${
+                        tooltipPosition.placement === "top"
+                            ? "top-full border-t-foreground"
+                            : "bottom-full border-b-foreground"
+                    }`}
+                />
+            </span>
+        </div>
+    );
+};
+
 const About = () => {
     const resumeUrl = "https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf";
+    const resumeDownloadUrl = "/api/resume";
+    const resumeFilename = "Agung_Prasetyo_Backend_Engineer_Resume.pdf";
 
     const aboutData = {
         summary: "Backend Engineer specializing in **Go (Golang)** and **Node.js / TypeScript** microservices. Previously delivered production features across distributed services at Dealls, owning the full lifecycle from API design and PostgreSQL/MongoDB optimization to Redis caching, automated testing (Testcontainers, mockgen), and Helm/ArgoCD deployment. Experienced in building resilient RESTful APIs, WebSockets, and tiered rate limiting, with **Claude Code** integrated into daily agentic development workflows.",
@@ -131,82 +233,202 @@ const About = () => {
     };
 
     const [activeSkillGroup, setActiveSkillGroup] = useState(aboutData.skills[0].category);
+    const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
+    const resumeMenuRef = useRef(null);
+    const resumeMenuButtonRef = useRef(null);
+    const resumeMenuItemRef = useRef(null);
+
+    const focusResumeMenuItem = () => {
+        requestAnimationFrame(() => resumeMenuItemRef.current?.focus());
+    };
+
+    useEffect(() => {
+        if (!isResumeMenuOpen) return undefined;
+
+        const handlePointerDown = (event) => {
+            if (!resumeMenuRef.current?.contains(event.target)) {
+                setIsResumeMenuOpen(false);
+            }
+        };
+        const handleEscape = (event) => {
+            if (event.key === 'Escape') {
+                setIsResumeMenuOpen(false);
+                resumeMenuButtonRef.current?.focus();
+            }
+        };
+
+        document.addEventListener('pointerdown', handlePointerDown);
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+            document.removeEventListener('pointerdown', handlePointerDown);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [isResumeMenuOpen]);
+
+    const handleResumeMenuClick = (event) => {
+        const willOpen = !isResumeMenuOpen;
+        setIsResumeMenuOpen(willOpen);
+        if (willOpen && event.detail === 0) {
+            focusResumeMenuItem();
+        }
+    };
+
+    const handleResumeMenuButtonKeyDown = (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setIsResumeMenuOpen(true);
+            focusResumeMenuItem();
+        } else if (event.key === 'Escape' && isResumeMenuOpen) {
+            event.preventDefault();
+            setIsResumeMenuOpen(false);
+        }
+    };
+
+    const handleResumeMenuKeyDown = (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsResumeMenuOpen(false);
+            resumeMenuButtonRef.current?.focus();
+        } else if (event.key === 'Tab') {
+            setIsResumeMenuOpen(false);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            resumeMenuItemRef.current?.focus();
+        }
+    };
 
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center group mb-4">
-                <h2 className="text-3xl font-bold text-foreground">About Me</h2>
-                <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="transition-opacity">
-                    <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5 border border-border/40">
-                        <Download className="w-4 h-4" /> Download Resume
+        <div className="space-y-[var(--density-stack)]">
+            <div className="flex flex-wrap justify-between items-center gap-[var(--density-space-3)] mb-[var(--density-space-4)]">
+                <h2 className="text-[length:var(--density-text-h2)] font-bold text-foreground">About Me</h2>
+                <div ref={resumeMenuRef} className="relative z-30 inline-flex items-stretch">
+                    <Button
+                        asChild
+                        size="sm"
+                        className="gap-2 rounded-r-none"
+                    >
+                        <a href={resumeDownloadUrl} download={resumeFilename}>
+                            <Download className="w-4 h-4" /> Download Resume
+                        </a>
                     </Button>
-                </a>
+                    <Button
+                        ref={resumeMenuButtonRef}
+                        type="button"
+                        size="sm"
+                        id="resume-options-button"
+                        aria-label="More resume options"
+                        aria-haspopup="menu"
+                        aria-expanded={isResumeMenuOpen}
+                        aria-controls="resume-options-menu"
+                        onClick={handleResumeMenuClick}
+                        onKeyDown={handleResumeMenuButtonKeyDown}
+                        className="rounded-l-none border-l border-primary-foreground/25 px-2"
+                    >
+                        <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-150 ${isResumeMenuOpen ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                        />
+                    </Button>
+                    {isResumeMenuOpen && (
+                        <div
+                            id="resume-options-menu"
+                            role="menu"
+                            aria-labelledby="resume-options-button"
+                            onKeyDown={handleResumeMenuKeyDown}
+                            className="absolute right-0 top-full z-50 mt-1.5 w-max min-w-[11.5rem] max-w-[calc(100vw-2rem)] rounded-md border border-border/60 bg-popover p-1 text-popover-foreground shadow-lg"
+                        >
+                            <a
+                                ref={resumeMenuItemRef}
+                                role="menuitem"
+                                tabIndex={-1}
+                                href={resumeUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setIsResumeMenuOpen(false)}
+                                className="flex w-full items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary focus:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <Eye className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                                View in browser
+                            </a>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Notion-style Callout containing summary */}
-            <div className="bg-secondary/50 dark:bg-secondary/20 rounded-[4px] p-4 flex items-start gap-3 border border-border/50">
+            <div className="bg-secondary/50 dark:bg-secondary/20 rounded-[4px] p-[var(--density-card-pad)] flex items-start gap-[var(--density-space-3)] border border-border/50">
                 <div className="mt-0.5 text-lg"><Info className="w-5 h-5 text-muted-foreground" /></div>
                 <p
-                    className="text-foreground/90 leading-relaxed text-[15px]"
+                    className="text-foreground/90 leading-relaxed text-[length:var(--density-text-body)]"
                     dangerouslySetInnerHTML={{ __html: aboutData.summary.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>') }}
                 />
             </div>
 
             {/* Notion Tabs for Skills */}
-            <div className="pt-6" id="skills">
-                <h3 className="text-2xl font-semibold mb-4 text-foreground">Skills</h3>
+            <div className="pt-[var(--density-space-6)]" id="skills">
+                <h3 className="text-[length:var(--density-text-h3)] font-semibold mb-[var(--density-space-4)] text-foreground">Skills</h3>
 
-                {/* Scrollable Tabs */}
-                <div className="flex overflow-x-auto hide-scrollbar gap-1.5 mb-4 pb-2 border-b border-border/40">
+                {/* Category Tabs: icon-only inactive + expanding active label on mobile, full labels on sm+ */}
+                <div
+                    role="tablist"
+                    aria-label="Skill categories"
+                    className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 sm:gap-[var(--density-space-1-5)] mb-[var(--density-space-4)] pb-2 border-b border-border/40"
+                >
                     {aboutData.skills.map((skillGroup) => {
                         const isActive = activeSkillGroup === skillGroup.category;
                         const IconComponent = categoryIcons[skillGroup.category] || Server;
                         return (
                             <button
                                 key={skillGroup.category}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                aria-label={skillGroup.category}
+                                title={skillGroup.category}
                                 onClick={() => setActiveSkillGroup(skillGroup.category)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] whitespace-nowrap rounded-md transition-all duration-150 ${isActive
+                                className={`inline-flex flex-shrink-0 items-center justify-center px-2 sm:px-3 py-1.5 text-[length:var(--density-text-copy)] whitespace-nowrap rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive
                                         ? 'bg-foreground text-background font-medium shadow-sm'
                                         : 'text-muted-foreground hover:bg-secondary/80 hover:text-foreground border border-transparent'
                                     }`}
                             >
-                                <IconComponent className={`w-3.5 h-3.5 ${isActive ? 'text-background' : 'text-muted-foreground'}`} />
-                                <span>{skillGroup.category}</span>
+                                <IconComponent
+                                    aria-hidden="true"
+                                    className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-background' : 'text-muted-foreground'}`}
+                                />
+                                <span
+                                    className={`grid transition-[grid-template-columns,opacity] duration-200 ease-out motion-reduce:transition-none sm:grid-cols-[1fr] sm:opacity-100 ${isActive
+                                            ? 'grid-cols-[1fr] opacity-100'
+                                            : 'grid-cols-[0fr] opacity-0'
+                                        }`}
+                                >
+                                    <span className="overflow-hidden whitespace-nowrap">
+                                        <span className="pl-1.5">{skillGroup.category}</span>
+                                    </span>
+                                </span>
                             </button>
                         );
                     })}
                 </div>
 
                 {/* Tab Content */}
-                <div className="bg-secondary/20 rounded-md p-5 border border-border/40 min-h-[140px] shadow-sm">
-                    <div className="flex flex-wrap gap-2.5">
+                <div className="bg-secondary/20 rounded-md p-[var(--density-card-pad-lg)] border border-border/40 min-h-[var(--density-skills-min-h)] shadow-sm">
+                    <div className="flex flex-wrap gap-[var(--density-space-2-5)]">
                         {aboutData.skills.find(g => g.category === activeSkillGroup)?.items.map(skill => (
-                            <div key={skill.name} className="group/tip relative">
-                                <Badge
-                                    variant="outline"
-                                    className="font-mono text-xs font-normal rounded-[4px] bg-background border border-border/70 hover:border-foreground/40 shadow-xs px-2.5 py-1.5 text-foreground/85 flex items-center gap-1.5 transition-colors cursor-default"
-                                >
-                                    {skill.name}
-                                </Badge>
-                                {/* Tooltip */}
-                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1.5 text-[11px] font-medium text-primary-foreground bg-foreground rounded-md shadow-lg opacity-0 group-hover/tip:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
-                                    {skill.desc}
-                                    <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground"></span>
-                                </span>
-                            </div>
+                            <SkillBadge key={skill.name} name={skill.name} desc={skill.desc} />
                         ))}
                     </div>
                 </div>
             </div>
 
             {/* Experience Section */}
-            <div className="pt-6">
-                <div className="flex items-center gap-2 mb-6">
+            <div className="pt-[var(--density-space-6)]">
+                <div className="flex items-center gap-[var(--density-space-2)] mb-[var(--density-space-6)]">
                     <Briefcase className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold text-foreground">Experience</h3>
+                    <h3 className="text-[length:var(--density-text-h3-sm)] font-semibold text-foreground">Experience</h3>
                 </div>
 
-                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4 space-y-10">
+                <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4 space-y-[var(--density-space-10)]">
                     {aboutData.experience.map((job, index) => {
                         const isCurrent = index === 0;
                         return (
@@ -226,7 +448,7 @@ const About = () => {
                                 {/* Role Header */}
                                 <div className="space-y-1 mb-2">
                                     <div className="flex items-center gap-2.5 flex-wrap">
-                                        <h4 className="font-semibold text-base sm:text-lg text-foreground leading-snug">
+                                        <h4 className="font-semibold text-[length:var(--density-text-role)] sm:text-[length:var(--density-text-role-sm)] text-foreground leading-snug">
                                             {job.role}
                                         </h4>
                                         <Badge
@@ -247,7 +469,7 @@ const About = () => {
                                 </div>
 
                                 {/* Points */}
-                                <ul className="list-disc list-outside ml-4 space-y-2 text-[14px] text-foreground/85 leading-relaxed">
+                                <ul className="list-disc list-outside ml-4 space-y-[var(--density-space-2)] text-[length:var(--density-text-body-sm)] text-foreground/85 leading-relaxed">
                                     {job.points.map((point, idx) => (
                                         <li
                                             key={idx}
@@ -264,10 +486,10 @@ const About = () => {
             </div>
 
             {/* Education Section */}
-            <div className="pt-8">
-                <div className="flex items-center gap-2 mb-6">
+            <div className="pt-[var(--density-space-8)]">
+                <div className="flex items-center gap-[var(--density-space-2)] mb-[var(--density-space-6)]">
                     <GraduationCap className="w-4 h-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold text-foreground">Education</h3>
+                    <h3 className="text-[length:var(--density-text-h3-sm)] font-semibold text-foreground">Education</h3>
                 </div>
 
                 <div className="relative pl-6 sm:pl-8 border-l-2 border-border/60 ml-3 sm:ml-4">
@@ -279,7 +501,7 @@ const About = () => {
 
                         <div className="space-y-1">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h4 className="font-semibold text-base sm:text-lg text-foreground">
+                                <h4 className="font-semibold text-[length:var(--density-text-role)] sm:text-[length:var(--density-text-role-sm)] text-foreground">
                                     {aboutData.education.degree}
                                 </h4>
                                 <Badge

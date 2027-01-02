@@ -58,8 +58,17 @@
     </script>
     <script>
         (function() {
-            const theme = localStorage.getItem('theme') || 'light';
-            document.documentElement.classList.add(theme);
+            const root = document.documentElement;
+            let theme = 'light';
+            let density = 'comfortable';
+            try {
+                theme = localStorage.getItem('theme') || 'light';
+                density = localStorage.getItem('portfolio-density') === 'compact' ? 'compact' : 'comfortable';
+            } catch (e) {
+                // Storage can be unavailable; keep safe defaults.
+            }
+            root.classList.add(theme);
+            root.setAttribute('data-density', density);
         })();
     </script>
 </head>
