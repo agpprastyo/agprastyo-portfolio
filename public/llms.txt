@@ -5,7 +5,7 @@
 ## Core Links
 
 - [Portfolio](https://agprastyo.com/): Main portfolio, engineering background, selected projects, and contact form.
-- [Resume (PDF)](https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf): Full curriculum vitae and work experience.
+- [Resume (PDF)](https://assets.agprastyo.com/Agung_Prasetyo_Software_Engineer_Resume.pdf): Full curriculum vitae and work experience.
 - [GitHub](https://github.com/agpprastyo): Open-source repositories and backend engineering projects.
 - [LinkedIn](https://linkedin.com/in/agprastyo): Professional profile and career history.
 - [Email](mailto:me@agprastyo.com): Direct email contact.

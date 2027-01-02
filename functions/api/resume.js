@@ -1,6 +1,6 @@
 const RESUME_URL =
-  "https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf";
-const RESUME_FILENAME = "Agung_Prasetyo_Backend_Engineer_Resume.pdf";
+  "https://assets.agprastyo.com/Agung_Prasetyo_Software_Engineer_Resume.pdf";
+const RESUME_FILENAME = "Agung_Prasetyo_Software_Engineer_Resume.pdf";
 
 function jsonResponse(payload, status) {
   return new Response(JSON.stringify(payload), {
