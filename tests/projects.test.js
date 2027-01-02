@@ -494,6 +494,15 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(home, /text-\[length:var\(--density-text-h1\)\] md:text-\[length:var\(--density-text-h1-md\)\]/);
   });
 
+  it("keeps desktop hero text below the cover edge while the avatar overlaps it", () => {
+    const home = readRepoFile("src/components/Home.jsx");
+
+    assert.match(home, /relative mt-\[var\(--density-hero-pull\)\] md:mt-0/);
+    assert.match(home, /flex flex-col-reverse md:flex-row md:justify-between md:items-start/);
+    assert.match(home, /<div className="min-w-0 flex-1 md:pt-\[var\(--density-space-8\)\]">/);
+    assert.match(home, /md:mt-\[var\(--density-hero-pull-md\)\][^"]*rounded-full/);
+  });
+
   it("renders the resume split button with a primary download and an accessible menu", () => {
     const about = readRepoFile("src/components/About.jsx");
     assert.doesNotMatch(about, /View Resume/);
