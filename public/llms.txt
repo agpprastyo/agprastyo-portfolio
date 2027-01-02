@@ -1,6 +1,6 @@
 # Agung Prasetyo — Backend Engineer
 
-> Backend Engineer based in Sleman, Yogyakarta specializing in Go and Node.js microservices, high-concurrency PostgreSQL data systems (sqlc & Redis), and automated GitOps CI/CD delivery on Kubernetes. Currently open to work.
+> Backend Engineer based in Sleman, Yogyakarta, Indonesia specializing in Go (Golang) and Node.js / TypeScript microservices, high-concurrency PostgreSQL/MongoDB data systems, Redis caching, and automated GitOps CI/CD delivery on Kubernetes. Currently open to work.
 
 ## Core Links
 
@@ -8,15 +8,51 @@
 - [Resume (PDF)](https://assets.agprastyo.com/Agung_Prasetyo_Backend_Engineer_Resume.pdf): Full curriculum vitae and work experience.
 - [GitHub](https://github.com/agpprastyo): Open-source repositories and backend engineering projects.
 - [LinkedIn](https://linkedin.com/in/agprastyo): Professional profile and career history.
+- [Email](mailto:me@agprastyo.com): Direct email contact.
 
-## Technical Focus
+## Experience
 
-- **Languages & Runtimes**: Go, Node.js, TypeScript, SQL
-- **Data & Caching**: PostgreSQL, sqlc, Redis
-- **Infrastructure & Delivery**: Kubernetes, Docker, GitOps CI/CD, Cloudflare Workers & Pages
+- **Associate Backend Engineer — Dealls – Jobs, CV & Mentoring** (June 2026 – November 2026, Yogyakarta, Indonesia)
+  - Delivered backend features across distributed microservices powering the job portal, ATS, and HRIS platforms, owning work end-to-end from API design to Helm/ArgoCD rollout.
+  - Hardened authentication against bot abuse by rolling out Cloudflare Turnstile token verification across multiple auth services without breaking existing clients.
+  - Rebuilt the OTP verification system with cryptographically secure generation, tiered rate limiting with exponential backoff, Redis atomic counters, WhatsApp phone verification, and Unleash feature flags.
+  - Reduced attendance query load on the HRIS product by designing a denormalized read model with paginated backfill, periodic reconciliation, and feature-flagged reads.
+  - Built a document management module (list, stats, download, soft-delete) on MongoDB aggregation pipelines with pagination, audit logging, and scope-based authorization.
+  - Stabilized Google Gemini-powered CV analysis service by decoupling model configuration, adding request timeouts and resilient response parsing, and building an evaluation harness with diverse fixtures.
+  - Wrote unit and integration tests using Testcontainers, mockgen, and seed fixtures under strict golangci-lint quality gates.
+- **Mobile Flutter Developer Intern — PT. Solusi Digital Handal** (February 2024 – May 2024, Yogyakarta)
+  - Converted 20+ Figma UI designs into responsive Flutter widgets across diverse device form factors.
+  - Integrated multiple REST APIs for real-time data retrieval and implemented Bloc state management.
+
+## Selected Projects
+
+- **LokaKas — Serverless Point of Sales System** (June 2025 – Present, TypeScript)
+  - Live Demo: https://lokakas.agprastyo.com
+  - Source Code: https://github.com/agpprastyo/POS-kasir
+  - Stack: Cloudflare Workers (Hono), React 19, D1, KV, R2, Durable Objects, Better Auth.
+  - Serverless POS platform on Cloudflare Edge with Better Auth RBAC, multi-variant inventory, shift reconciliation, Midtrans QRIS payments, real-time multi-cashier order sync via OrderSyncDO (WebSocket Hibernation), IndexedDB cash-only offline outbox, ESC/POS receipt printing, and AES-256-GCM encrypted R2 backups.
+- **Kinetiq — Open-Source Event Telemetry & Product Analytics Engine** (2026 – Present, Go)
+  - Live Site: https://kinetiq.agprastyo.com
+  - Source Code: https://github.com/agpprastyo/kinetiq
+  - Stack: Go (Fiber), PostgreSQL/TimescaleDB, Redis Streams, SvelteKit 5, Better Auth, Docker.
+  - Self-hosted event ingestion and telemetry platform where authenticated batch ingestion pipelines into Redis Streams and a consumer-group batch worker persists to PostgreSQL / TimescaleDB, paired with a multi-tenant SvelteKit 5 dashboard (funnels, retention, live event feeds, project-scoped API keys, rate limiting, and HMAC-signed custom webhook alerts).
+
+## Skills
+
+- **Backend Development**: Go (Golang), Fiber v3, Node.js, Express, REST API Development, Clean Architecture, Dependency Injection (Wire), Casbin, Real-time WebSockets, JWT & Refresh Tokens, RBAC
+- **Databases & Caching**: PostgreSQL, sqlc (Type-safe SQL), MongoDB, Aggregation Pipeline, Mongoose, Redis, Query Optimization, Denormalization, Migrations
+- **Security**: Cloudflare Turnstile, OTP & Tiered Rate Limiting, Input Sanitization, Multi-tenant Authorization, Sensitive Data Masking, API Security
+- **DevOps & Cloud**: Kubernetes (GKE), Helm, ArgoCD (GitOps), HPA & Rightsizing, GitHub Actions CI/CD, Docker & Compose, SOPS, Tailscale SSH, Swagger / OpenAPI, Cloudflare R2 / MinIO
+- **Practices & Testing**: Feature Flags (Unleash), Trunk-based Release, Testcontainers, mockgen & pgxmock, Structured Logging (slog), Sentry Observability, Data Migration Scripts
+- **Frontend**: React 19, TanStack Router & Query, TypeScript, Tailwind CSS 4, SvelteKit, Flutter
+
+## Education
+
+- **Bachelor's Degree in Informatics (Fully Online / Distance Learning)** — Universitas Siber Muhammadiyah, Yogyakarta (March 2023 – Present)
 
 ## Interactive & Machine-Readable Endpoints
 
 - [Health & Status Ping](/api/ping): JSON endpoint returning service status, engineer metadata, and current focus areas.
+- [Resume Download](/api/resume): Proxied PDF download endpoint for the resume.
 - [Contact Section](https://agprastyo.com/#contact): Direct contact form backed by Cloudflare Turnstile and Resend.
 - [ARD Manifest](/.well-known/ard.json): Agentic Resource Discovery (ARD) catalog for automated agents.
