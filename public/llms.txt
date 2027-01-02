@@ -27,8 +27,8 @@
 ## Selected Projects
 
 - **LokaKas — Serverless Point of Sales System** (June 2025 – Present, TypeScript)
-  - Live Demo: https://lokakas.agprastyo.com
-  - Source Code: https://github.com/agpprastyo/POS-kasir
+  - Live Demo: https://lokakas.id
+  - Source Code: https://github.com/agpprastyo/lokakas
   - Stack: Cloudflare Workers (Hono), React 19, D1, KV, R2, Durable Objects, Better Auth.
   - Serverless POS platform on Cloudflare Edge with Better Auth RBAC, multi-variant inventory, shift reconciliation, Midtrans QRIS payments, real-time multi-cashier order sync via OrderSyncDO (WebSocket Hibernation), IndexedDB cash-only offline outbox, ESC/POS receipt printing, and AES-256-GCM encrypted R2 backups.
 - **Kinetiq — Open-Source Event Telemetry & Product Analytics Engine** (2026 – Present, Go)
