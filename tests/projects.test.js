@@ -503,6 +503,30 @@ describe("v1 stays on shared project data and renderers", () => {
     assert.match(home, /md:mt-\[var\(--density-hero-pull-md\)\][^"]*rounded-full/);
   });
 
+  it("renders an accessible footer with accurate navigation and social links", () => {
+    const layout = readRepoFile("src/components/Layout.jsx");
+    const footer = readRepoFile("src/components/Footer.jsx");
+
+    assert.match(layout, /id="top"/);
+    assert.match(layout, /import Footer from "\.\/Footer"/);
+    assert.ok(
+      layout.indexOf("<Footer />") > layout.indexOf("</main>"),
+      "the footer must render after the main landmark"
+    );
+
+    assert.match(footer, /<footer[\s\S]*data-site-footer="true"/);
+    assert.match(footer, /aria-label="Footer navigation"/);
+    assert.match(footer, /href="#top"/);
+    assert.match(footer, /href: "#about"/);
+    assert.match(footer, /href: "#projects"/);
+    assert.match(footer, /href: "#contact"/);
+    assert.match(footer, /href: "https:\/\/github\.com\/agpprastyo"/);
+    assert.match(footer, /href: "https:\/\/linkedin\.com\/in\/agprastyo"/);
+    assert.match(footer, /href: "mailto:me@agprastyo\.com"/);
+    assert.match(footer, /target: "_blank", rel: "noreferrer"/);
+    assert.match(footer, /max-w-4xl/);
+  });
+
   it("renders the resume split button with a primary download and an accessible menu", () => {
     const about = readRepoFile("src/components/About.jsx");
     assert.doesNotMatch(about, /View Resume/);
