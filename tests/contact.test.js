@@ -503,7 +503,10 @@ describe("POST /api/contact", () => {
       request: createRequest(VALID_PAYLOAD, false, {
         Origin: "https://abc123.agprastyo-portfolio.pages.dev",
       }),
-      env: VALID_ENV,
+      env: {
+        ...VALID_ENV,
+        TURNSTILE_HOSTNAMES: "agprastyo.com,abc123.agprastyo-portfolio.pages.dev",
+      },
     });
 
     assert.equal(res.status, 200);
