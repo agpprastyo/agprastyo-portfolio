@@ -86,11 +86,11 @@ const Home = () => {
             </div>
 
             {/* Content Container */}
-            <div className="max-w-4xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-[var(--density-page-bottom)] relative mt-[var(--density-hero-pull)] md:mt-[var(--density-hero-pull-md)]">
+            <div className="max-w-4xl w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-12 pb-[var(--density-page-bottom)] relative mt-[var(--density-hero-pull)] md:mt-0">
 
                 {/* Header Information (Text + Avatar overlapping cover) */}
-                <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end mb-[var(--density-block-gap)] gap-[var(--density-item-gap)]">
-                    <div className="flex-1">
+                <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-start mb-[var(--density-block-gap)] gap-[var(--density-item-gap)]">
+                    <div className="min-w-0 flex-1 md:pt-[var(--density-space-8)]">
                         {/* Breadcrumbs */}
                         <div className="flex items-center gap-2 text-[length:var(--density-text-meta)] font-mono text-muted-foreground mb-[var(--density-gap)]">
                             <span>workspace</span>
@@ -139,7 +139,7 @@ const Home = () => {
                     </div>
 
                     {/* Page Icon (Avatar) with Notion-style ring */}
-                    <div className="w-[var(--density-avatar)] h-[var(--density-avatar)] md:w-[var(--density-avatar-md)] md:h-[var(--density-avatar-md)] flex-shrink-0 rounded-full overflow-hidden border-4 border-background bg-background shadow-xl ring-1 ring-border">
+                    <div className="w-[var(--density-avatar)] h-[var(--density-avatar)] md:w-[var(--density-avatar-md)] md:h-[var(--density-avatar-md)] md:mt-[var(--density-hero-pull-md)] flex-shrink-0 rounded-full overflow-hidden border-4 border-background bg-background shadow-xl ring-1 ring-border">
                         <img
                             src={profilePhoto}
                             alt="Agung Prasetyo"
